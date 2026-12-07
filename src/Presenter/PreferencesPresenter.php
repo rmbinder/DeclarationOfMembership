@@ -24,6 +24,7 @@ use Admidio\UI\Presenter\FormPresenter;
 use Admidio\UI\Presenter\PagePresenter;
 use AdmidioPlugin\DeclarationOfMembership\Config\ConfigTable;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -69,6 +70,8 @@ final class PreferencesPresenter
                 'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC', 'html' => $this->createDisplayedFieldsForm()),
             array('id' => 'required_fields', 'icon' => 'bi-asterisk', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS',
                 'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC', 'html' => $this->createRequiredFieldsForm()),
+            array('id' => 'application', 'icon' => 'bi-person-check', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE',
+                'desc' => '', 'html' => $this->createApplicationForm()),
             array('id' => 'options', 'icon' => 'bi-gear', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS',
                 'desc' => '', 'html' => $this->createOptionsForm()),
             array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
@@ -222,6 +225,85 @@ final class PreferencesPresenter
     }
 
     /**
+     * Antragsverfahren des Plugins
+     */
+    public function createApplicationForm(): string
+    {
+        global $gL10n, $gCurrentOrgId, $gDb;
+
+        $applicationService = new ApplicationService($this->pPreferences);
+        $config = $this->pPreferences->config['application'];
+        $form = $this->newForm('application', 'Application');
+
+        $form->addCheckbox('application_active', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED'), (bool) $config['enabled'], array(
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC'
+        ));
+
+        $html = '';
+        foreach ($config['enabled'] ? $applicationService->getConfigurationErrors() : array() as $error) {
+            $html .= '<div class="alert alert-danger mb-2" role="alert"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . $error . '</div>';
+        }
+        $html .= '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('applications.php')) . '">'
+            . '<i class="bi bi-person-check me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS') . '</a>';
+        $form->addCustomContent('application_status', '', $html);
+
+        // nur Rollen der aktuellen Organisation, keine Administratorrolle, keine Veranstaltungsrollen
+        $sql = array(
+            'query' => 'SELECT rol_id, rol_name, cat_name
+                          FROM ' . TBL_ROLES . '
+                    INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
+                         WHERE rol_valid = true
+                           AND rol_administrator = false
+                           AND cat_type = \'ROL\'
+                           AND (cat_org_id = ? OR cat_org_id IS NULL)
+                      ORDER BY cat_sequence, rol_name',
+            'params' => array((int) $gCurrentOrgId)
+        );
+        $form->addSelectBoxFromSql('applicant_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE'), $gDb, $sql, array(
+            'defaultValue' => (int) $config['applicant_role'] > 0 ? (int) $config['applicant_role'] : '',
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC'
+        ));
+        $form->addSelectBoxFromSql('member_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE'), $gDb, $sql, array(
+            'defaultValue' => (int) $config['member_role'] > 0 ? (int) $config['member_role'] : '',
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC'
+        ));
+
+        $yesNo = array(0 => $gL10n->get('SYS_NO'), 1 => $gL10n->get('SYS_YES'));
+        $form->addRadioButton('optin', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPTIN'), $yesNo, array(
+            'defaultValue' => (int) $config['optin'],
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DESC'
+        ));
+        $form->addInput('optin_days', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS'), (string) (int) $config['optin_days'], array(
+            'type' => 'number',
+            'minNumber' => 1,
+            'maxNumber' => 365,
+            'step' => 1,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS_DESC'
+        ));
+        $form->addRadioButton('delete_refused', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED'), $yesNo, array(
+            'defaultValue' => (int) $config['delete_refused'],
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_DESC',
+            // abgelehnte Antragsteller bleiben sonst mit allen Angaben (ggf. IBAN) gespeichert
+            'alertWarning' => (int) $config['delete_refused'] === 1 ? '' : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_WARNING')
+        ));
+        $form->addRadioButton('send_login', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN'), $yesNo, array(
+            'defaultValue' => (int) $config['send_login'],
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC'
+        ));
+
+        $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('application_texts.php')) . '">'
+            . '<i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS') . '</a>';
+        $form->addCustomContent('application_texts_link', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS'), $html, array(
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC',
+            'alertWarning' => $gL10n->get('ORG_NOT_SAVED_SETTINGS_LOST')
+        ));
+
+        $form->addSubmitButton('adm_button_save_pdm_application', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
+
+        return $this->renderForm($form, 'preferences.application.plugin.declarationofmembership.tpl');
+    }
+
+    /**
      * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename
      */
     public function createOptionsForm(): string
@@ -280,7 +362,7 @@ final class PreferencesPresenter
     }
 
     /**
-     * Berechtigungen für die Einstellungen (nur Administratoren)
+     * Berechtigungen für Einstellungen und Antragsliste (nur Administratoren)
      */
     public function createAccessForm(): string
     {
@@ -302,6 +384,11 @@ final class PreferencesPresenter
         $form->addSelectBoxFromSql('access_preferences', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES'), $gDb, $sql, array(
             'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['preferences'] ?? array())))),
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC',
+            'multiselect' => true
+        ));
+        $form->addSelectBoxFromSql('access_applications', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS'), $gDb, $sql, array(
+            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['applications'] ?? array())))),
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC',
             'multiselect' => true
         ));
         $form->addSubmitButton('adm_button_save_pdm_access', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));

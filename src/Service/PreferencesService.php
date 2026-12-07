@@ -26,7 +26,7 @@ if (!defined('ADMIDIO_PATH')) {
 final class PreferencesService
 {
     /** Die Formulare der Einstellungen */
-    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Options', 'AutoreplyMail', 'Access');
+    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Options', 'AutoreplyMail', 'Access');
 
     /**
      * Speichert die Eingaben eines Formulars der Einstellungen.
@@ -76,6 +76,40 @@ final class PreferencesService
                     throw new Exception('SYS_NO_RIGHTS');
                 }
                 $pPreferences->config['access']['preferences'] = self::roleIds($formData['access_preferences'] ?? array());
+                $pPreferences->config['access']['applications'] = self::roleIds($formData['access_applications'] ?? array());
+                break;
+
+            case 'Application':
+                $config = &$pPreferences->config['application'];
+                $config['enabled'] = (int) ($formData['application_active'] ?? 0) === 1 ? 1 : 0;
+                if (isset($formData['applicant_role'])) {
+                    $config['applicant_role'] = (int) $formData['applicant_role'];
+                }
+                if (isset($formData['member_role'])) {
+                    $config['member_role'] = (int) $formData['member_role'];
+                }
+                if (isset($formData['optin'])) {
+                    $config['optin'] = (int) $formData['optin'] === 1 ? 1 : 0;
+                }
+                if (isset($formData['optin_days'])) {
+                    $config['optin_days'] = min(365, max(1, (int) $formData['optin_days']));
+                }
+                if (isset($formData['delete_refused'])) {
+                    $config['delete_refused'] = (int) $formData['delete_refused'] === 1 ? 1 : 0;
+                }
+                if (isset($formData['send_login'])) {
+                    $config['send_login'] = (int) $formData['send_login'] === 1 ? 1 : 0;
+                }
+                if ($config['enabled']) {
+                    $roleIds = array((int) $config['applicant_role'], (int) $config['member_role']);
+                    if (in_array(0, $roleIds, true)) {
+                        throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES');
+                    }
+                    if ($roleIds[0] === $roleIds[1]) {
+                        throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
+                    }
+                }
+                unset($config);
                 break;
 
             case 'DisplayedFields':
