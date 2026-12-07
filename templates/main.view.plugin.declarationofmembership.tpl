@@ -65,6 +65,8 @@
         <div class="pdm-text mb-4">{$pdmPosttext}</div>
     {/if}
 
+    {$pdmSpamProtectionHtml}
+
     <div class="form-alert" style="display: none;">&nbsp;</div>
 
     {if isset($elements['adm_button_save'])}

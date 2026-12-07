@@ -18,6 +18,7 @@ use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -208,11 +209,21 @@ try {
         $categories[$catId]['fields'][] = array('id' => $postId);
     }
 
+    $spamProtection = new SpamProtection($pPreferences);
+    $spamHtml = '';
+
     if ($findFields) {
-        // Captcha von Admidio (wenn es in den Einstellungen von Admidio aktiviert ist)
-        if ($gSettingsManager->getBool('captcha_enabled')) {
+        // Schutz vor Bots: entweder unsichtbares ALTCHA oder das Bildcaptcha von Admidio (wenn dort aktiviert)
+        if (!$spamProtection->isAltchaEnabled() && $gSettingsManager->getBool('captcha_enabled')) {
             $form->addCaptcha('adm_captcha_code');
         }
+        // Honeypot und Mindestzeit werden immer verwendet
+        $spamProtection->startForm();
+        $spamHtml = $spamProtection->getFormHtml();
+        if ($spamProtection->isAltchaEnabled()) {
+            $page->addJavascriptFile(Helper::asset('altcha/altcha.i18n.umd.min.js'));
+        }
+        $page->addJavascript($spamProtection->getFormJavascript(), true);
         $form->addSubmitButton('adm_button_save', $gL10n->get('SYS_SEND'), array('icon' => 'bi-send'));
     }
 
@@ -242,6 +253,7 @@ try {
     $page->assignSmartyVariable('pdmCategories', $categories);
     $page->assignSmartyVariable('pdmPretext', Helper::createHtml($config['main_texts']['main_pretext'] ?? ''));
     $page->assignSmartyVariable('pdmPosttext', Helper::createHtml($config['main_texts']['main_posttext'] ?? ''));
+    $page->assignSmartyVariable('pdmSpamProtectionHtml', $spamHtml);
     $page->assignSmartyVariable('pdmHasFields', $findFields);
     $page->assignSmartyVariable('pdmIsAuthorized', Helper::isUserAuthorizedForPreferences($pPreferences));
     $page->assignSmartyVariable('pdmPreferencesUrl', Helper::url('preferences.php'));

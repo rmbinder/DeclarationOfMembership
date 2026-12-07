@@ -20,6 +20,7 @@ use Admidio\Users\Entity\UserRegistration;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 use AdmidioPlugin\DeclarationOfMembership\Service\FormValidation;
+use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -35,9 +36,13 @@ try {
     $pPreferences = Helper::config();
     $config = $pPreferences->config;
 
+    // Schutz vor Bots (Honeypot, Mindestzeit, ALTCHA) vor allen weiteren Prüfungen
+    $spamProtection = new SpamProtection($pPreferences);
+    $spamProtection->check($_POST);
+
     // Eingaben für die Rückkehr zum Formular nach einem Fehler merken
     // (ohne Sicherheitsfelder; gilt nur kurz, siehe index.php)
-    $_SESSION['pdm_profile_request'] = array_diff_key($_POST, array_flip(array('adm_csrf_token', 'adm_captcha_code')));
+    $_SESSION['pdm_profile_request'] = array_diff_key($_POST, array_flip(array('adm_csrf_token', SpamProtection::ALTCHA_FIELD, SpamProtection::HONEYPOT_FIELD)));
     $_SESSION['pdm_profile_request_time'] = time();
 
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_COMPLETE_ENTRY');
@@ -145,8 +150,8 @@ try {
         }
     }
 
-    // Captcha von Admidio prüfen (wenn es in den Einstellungen von Admidio aktiviert ist)
-    if ($gSettingsManager->getBool('captcha_enabled')) {
+    // Bildcaptcha von Admidio prüfen (wenn nicht ALTCHA verwendet wird)
+    if (!$spamProtection->isAltchaEnabled() && $gSettingsManager->getBool('captcha_enabled')) {
         FormValidation::checkCaptcha((string) ($_POST['adm_captcha_code'] ?? ''));
     }
 
@@ -164,6 +169,8 @@ try {
         $user->notifyAuthorizedMembers();
     }
 
+    // ALTCHA-Lösung und Formular gelten nur für einen gespeicherten Antrag
+    $spamProtection->markUsed();
     unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
 
     // beim Opt-in wird die automatische Antwortmail erst nach der Bestätigung gesendet

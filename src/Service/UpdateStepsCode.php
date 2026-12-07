@@ -64,6 +64,7 @@ final class UpdateStepsCode
     {
         ConfigTable::createTable();
         ApplicationService::createTable();
+        SpamProtection::createRateLimitTable();
     }
 
     /**

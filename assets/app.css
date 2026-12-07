@@ -3,6 +3,16 @@
  * Nur Bootstrap-Variablen, keine festen Farben: hell und dunkel funktionieren gleich.
  */
 
+/* Honigtopf gegen Bots: für Menschen unsichtbar, aber nicht display:none (sonst ignorieren Bots das Feld) */
+.pdm-hp-field {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 /* Einleitungs-, Schluss- und Infotexte */
 .pdm-text {
     color: var(--bs-body-color);
