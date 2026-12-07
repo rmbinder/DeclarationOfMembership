@@ -1,0 +1,124 @@
+<?php
+/**
+ ***********************************************************************************************
+ * DeclarationOfMembership – Schritte beim Installieren und Aktualisieren (db_scripts/update_*.xml)
+ *
+ * Admidio führt die Schritte beim Installieren unter Administration → Erweiterungen von vorne aus.
+ * Jeder Schritt läuft deshalb auch auf einer Datenbank, in der schon alles vorhanden ist, und
+ * verändert vorhandene Daten nicht.
+ *
+ * Einstellungen einer Version 3.x (Tabelle …_plugin_preferences, Zeilen „PDM__…“) werden
+ * unverändert weiterverwendet. Entfernt wird nur der Abschnitt „install“, den das Installations-
+ * skript der Version 3.x angelegt hat. Den Menüeintrag der Version 3.x übernimmt Schritt 30.
+ *
+ * @copyright The Admidio Team
+ * @see https://www.admidio.org/
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2.0 only
+ ***********************************************************************************************
+ */
+
+namespace AdmidioPlugin\DeclarationOfMembership\Service;
+
+use Admidio\Infrastructure\Database;
+use Admidio\Infrastructure\Plugins\PluginRegistry;
+use AdmidioPlugin\DeclarationOfMembership\Config\ConfigTable;
+use AdmidioPlugin\DeclarationOfMembership\Helper;
+
+if (!defined('ADMIDIO_PATH')) {
+    exit('This page may not be called directly!');
+}
+
+final class UpdateStepsCode
+{
+    private static Database $db;
+
+    /**
+     * Übernimmt die Datenbankverbindung von Admidio.
+     */
+    public static function setDatabase(Database $database): void
+    {
+        self::$db = $database;
+    }
+
+    /**
+     * Legt die Konfigurationstabelle an, falls sie fehlt.
+     * Vorhandene Tabellen bleiben mit ihren Daten unverändert.
+     */
+    public static function updateStep10TabellenAnlegen(): void
+    {
+        ConfigTable::createTable();
+    }
+
+    /**
+     * Ergänzt die Konfiguration der aktuellen Organisation um neue Einstellungen (vorhandene Werte
+     * bleiben erhalten). Andere Organisationen werden beim ersten Aufruf des Plugins dort ergänzt.
+     */
+    public static function updateStep20KonfigurationErgaenzen(): void
+    {
+        // Version 3.x: Angaben des alten Installationsskripts (z. B. install__menu_item_id) in allen Organisationen entfernen
+        self::$db->queryPrepared(
+            'DELETE FROM ' . ConfigTable::getTableNameStatic() . ' WHERE SUBSTRING(plp_name, 1, 14) = ?',
+            array(ConfigTable::SHORTCUT . '__install__')
+        );
+
+        $config = new ConfigTable();
+        $config->init();
+    }
+
+    /**
+     * Übernimmt einen vorhandenen Menüeintrag, der auf das Plugin zeigt (z. B. den der Version 3.x): Er gehört danach zu diesem Plugin, zeigt auf die neue Seite, bekommt das Icon
+     * und die übersetzbaren Texte und verschwindet beim Entfernen des Plugins. Position im Menü und die
+     * Rollen unter „Sichtbar für“ bleiben unverändert. Gibt es keinen solchen Eintrag, legt Admidio nach
+     * diesem Schritt selbst einen neuen an.
+     */
+    public static function updateStep30MenueUebernehmen(): void
+    {
+        $komponente = (int) self::$db->queryPrepared(
+            'SELECT com_id FROM ' . TBL_COMPONENTS . ' WHERE com_type = ? AND com_name_intern = ?',
+            array(PluginRegistry::COMPONENT_TYPE, Helper::PLUGIN_ID)
+        )->fetchColumn();
+        if ($komponente === 0) {
+            return;
+        }
+
+        $url = FOLDER_PLUGINS . '/' . Helper::PLUGIN_ID . '/modules/index.php';
+
+        $eintraege = self::$db->queryPrepared(
+            'SELECT men_id, men_name, men_description, men_icon FROM ' . TBL_MENU . '
+              WHERE men_node = false
+                AND (men_com_id IS NULL OR men_com_id = 0 OR men_com_id = ?)
+                AND LOWER(men_url) LIKE ?
+              ORDER BY men_id',
+            array($komponente, '%/' . strtolower(Helper::PLUGIN_ID) . '/%')
+        )->fetchAll(\PDO::FETCH_ASSOC);
+
+        $nameInternFrei = (int) self::$db->queryPrepared(
+            'SELECT COUNT(*) FROM ' . TBL_MENU . ' WHERE men_name_intern = ?',
+            array(Helper::PLUGIN_ID)
+        )->fetchColumn() === 0;
+
+        foreach ($eintraege as $nr => $e) {
+            $name = trim((string) $e['men_name']);
+            if ($name === '') {
+                $name = 'PLG_DECLARATION_OF_MEMBERSHIP_NAME';
+            }
+            $beschreibung = trim((string) $e['men_description']);
+            if ($beschreibung === '') {
+                $beschreibung = 'PLG_DECLARATION_OF_MEMBERSHIP_NAME_DESC';
+            }
+            $icon = trim((string) $e['men_icon']);
+            $icon = ($icon === '' || $icon === 'person-fill-add') ? Helper::ICON : $icon;
+
+            self::$db->queryPrepared(
+                'UPDATE ' . TBL_MENU . ' SET men_com_id = ?, men_url = ?, men_icon = ?, men_name = ?, men_description = ? WHERE men_id = ?',
+                array($komponente, $url, $icon, $name, $beschreibung, (int) $e['men_id'])
+            );
+            if ($nr === 0 && $nameInternFrei) {
+                self::$db->queryPrepared(
+                    'UPDATE ' . TBL_MENU . ' SET men_name_intern = ? WHERE men_id = ?',
+                    array(Helper::PLUGIN_ID, (int) $e['men_id'])
+                );
+            }
+        }
+    }
+}
