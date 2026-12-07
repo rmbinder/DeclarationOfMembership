@@ -129,6 +129,12 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">No profile fields have been selected for the declaration of membership yet. Select them in the preferences under "Displayed fields".</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM">Open declaration of membership</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING">Removing the plugin deletes all settings of the declaration of membership and all unconfirmed applications including the data entered there. Registrations and members that were already saved are kept. The folder adm_my_files/declarationofmembership is deleted as well. To keep the data, disable the plugin instead of removing it.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Show menu entry to</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO">as set in the menu administration</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS">Visitors who are not logged in and authorized roles</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">"Visitors who are not logged in and authorized roles": visitors who are not logged in see the menu entry so they can apply. Logged-in users see it only if they are administrators, members of the roles under "Permissions" or of the roles chosen below. The roles under "Visible for" in the menu administration are then ignored. The link to the form keeps working for everyone.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES">Also show menu entry to</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC">Further roles that see the menu entry when "Visitors who are not logged in and authorized roles" is selected above (e.g. the board).</string>
     <!-- Bezeichnungen von Profilfeldern und Kategorien, die mit diesen Schlüsseln angelegt wurden -->
     <string name="PMB_ACCESSION">Accession</string>
     <string name="PMB_ACCOUNT_DATA">Account data</string>
