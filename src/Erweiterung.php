@@ -41,6 +41,7 @@ final class Erweiterung
     public static function anmelden(): void
     {
         Hooks::addFilter(PluginPanel::HOOK, array(self::class, 'einstellungsBereich'), 20, 1, Helper::PLUGIN_ID);
+        Hooks::addFilter('menu_item_visible', array(self::class, 'menueintragSichtbar'), 20, 3, Helper::PLUGIN_ID);
         Hooks::addFilter('plugin_removal_warnings', array(self::class, 'warnungenBeimEntfernen'), 20, 2, Helper::PLUGIN_ID);
         Hooks::addAction('plugins_loaded', array(self::class, 'abgelaufeneAntraegeLoeschen'), 20, 1, Helper::PLUGIN_ID);
     }
@@ -92,6 +93,42 @@ final class Erweiterung
             'create' => array(PreferencesPresenter::class, 'createPanel')
         );
         return $panels;
+    }
+
+    /**
+     * Sichtbarkeit des eigenen Menüeintrags. Mit der Einstellung „Besucher ohne Anmeldung und berechtigte
+     * Rollen“ sehen ihn nicht angemeldete Besucher (zum Antrag stellen), Administratoren, die Rollen unter
+     * „Berechtigungen“ und die zusätzlich gewählten Rollen – angemeldete Mitglieder sonst nicht. Ohne diese
+     * Einstellung gelten die Rechte aus der Menüverwaltung von Admidio unverändert.
+     */
+    public static function menueintragSichtbar(bool $sichtbar, int $menuId, string $komponente): bool
+    {
+        global $gValidLogin, $gCurrentUser;
+
+        if (strcasecmp($komponente, Helper::PLUGIN_ID) !== 0) {
+            return $sichtbar;
+        }
+
+        try {
+            $config = Helper::config();
+            if ((int) ($config->config['options']['menu_visibility'] ?? 0) !== 1) {
+                return $sichtbar;
+            }
+            if (!$gValidLogin) {
+                return true;
+            }
+            if (Helper::isUserAuthorizedForPreferences($config) || ApplicationService::isUserAuthorizedForApplications($config)) {
+                return true;
+            }
+            foreach ((array) ($config->config['options']['menu_roles'] ?? array()) as $rolId) {
+                if ((int) $rolId > 0 && $gCurrentUser->isMemberOfRole((int) $rolId)) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (\Throwable) {
+            return $sichtbar;
+        }
     }
 
     /**

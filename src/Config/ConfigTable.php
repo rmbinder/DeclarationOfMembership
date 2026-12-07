@@ -112,6 +112,10 @@ class ConfigTable
 
         $config['options']['kiosk_mode'] = 0;
         $config['options']['auto_login_name'] = 0;
+        // Menüeintrag: 0 = Rechte aus der Menüverwaltung von Admidio, 1 = Besucher ohne Anmeldung und berechtigte Rollen
+        $config['options']['menu_visibility'] = 0;
+        // weitere Rollen, die den Menüeintrag bei menu_visibility = 1 sehen
+        $config['options']['menu_roles'] = array();
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
         $config['application'] = array(

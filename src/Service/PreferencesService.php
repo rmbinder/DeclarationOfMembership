@@ -61,6 +61,8 @@ final class PreferencesService
                 if (isset($formData['auto_login_name'])) {
                     $pPreferences->config['options']['auto_login_name'] = (int) $formData['auto_login_name'] === 1 ? 1 : 0;
                 }
+                $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
+                $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
                 $pPreferences->save();
                 if ($orgExists) {
                     $pPreferences->updateOrgId();
