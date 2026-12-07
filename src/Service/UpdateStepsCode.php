@@ -57,12 +57,13 @@ final class UpdateStepsCode
     }
 
     /**
-     * Legt die Konfigurationstabelle an, falls sie fehlt.
+     * Legt die Konfigurationstabelle und die Tabelle für unbestätigte Anträge an, falls sie fehlen.
      * Vorhandene Tabellen bleiben mit ihren Daten unverändert.
      */
     public static function updateStep10TabellenAnlegen(): void
     {
         ConfigTable::createTable();
+        ApplicationService::createTable();
     }
 
     /**

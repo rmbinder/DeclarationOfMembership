@@ -15,6 +15,7 @@ use Admidio\Hooks\Hooks;
 use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginPanel;
 use AdmidioPlugin\DeclarationOfMembership\Presenter\PreferencesPresenter;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -41,6 +42,34 @@ final class Erweiterung
     {
         Hooks::addFilter(PluginPanel::HOOK, array(self::class, 'einstellungsBereich'), 20, 1, Helper::PLUGIN_ID);
         Hooks::addFilter('plugin_removal_warnings', array(self::class, 'warnungenBeimEntfernen'), 20, 2, Helper::PLUGIN_ID);
+        Hooks::addAction('plugins_loaded', array(self::class, 'abgelaufeneAntraegeLoeschen'), 20, 1, Helper::PLUGIN_ID);
+    }
+
+    /**
+     * Löscht einmal am Tag die nicht bestätigten Anträge, deren Frist abgelaufen ist. Sonst geschähe das nur,
+     * wenn jemand die Antragsliste oder einen Bestätigungslink aufruft, und die Daten blieben unbegrenzt liegen.
+     * Läuft bei jedem Seitenaufruf an, prüft aber nur das Datum einer Markierungsdatei; Fehler stören die Seite nicht.
+     * @param mixed $geladen Von Admidio übergebene Liste der geladenen Plugins (nicht verwendet).
+     */
+    public static function abgelaufeneAntraegeLoeschen(mixed $geladen = null): void
+    {
+        try {
+            $ordner = ADMIDIO_PATH . FOLDER_DATA . '/' . Helper::PLUGIN_ID;
+            $markierung = $ordner . '/.abgelaufene-geloescht';
+            if (is_file($markierung) && filemtime($markierung) > time() - 86400) {
+                return;
+            }
+            if (!is_dir($ordner)) {
+                @mkdir($ordner, 0770, true);
+                @file_put_contents($ordner . '/.htaccess', "Require all denied\n");
+            }
+            @touch($markierung);
+            (new ApplicationService(Helper::config()))->deleteExpiredApplications();
+        } catch (\Throwable $e) {
+            if (isset($GLOBALS['gLogger'])) {
+                $GLOBALS['gLogger']->warning('DeclarationOfMembership: expired applications could not be deleted: ' . $e->getMessage());
+            }
+        }
     }
 
     /**
