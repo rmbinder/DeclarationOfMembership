@@ -17,6 +17,7 @@ use Admidio\UI\Presenter\FormPresenter;
 use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -26,6 +27,7 @@ try {
     // nach dem Umschalten gilt die Konfiguration der Organisation der Beitrittserklärung
     $pPreferences = Helper::config();
 
+    $applicationService = new ApplicationService($pPreferences);
     $config = $pPreferences->config;
     $user = new User($gDb, $gProfileFields);
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME');
@@ -58,6 +60,16 @@ try {
     if (Helper::isUserAuthorizedForPreferences($pPreferences)) {
         $page->addPageFunctionsMenuItem('menu_item_pdm_preferences', $gL10n->get('SYS_SETTINGS'), Helper::url('preferences.php'), 'bi-gear-fill');
     }
+    if ($applicationService->isEnabled() && ApplicationService::isUserAuthorizedForApplications($pPreferences)) {
+        $page->addPageFunctionsMenuItem(
+            'menu_item_pdm_applications',
+            $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS'),
+            Helper::url('applications.php'),
+            'bi-person-check',
+            '',
+            count($applicationService->getApplicants())
+        );
+    }
 
     $form = new FormPresenter(
         'adm_declaration_of_membership_form',
@@ -81,7 +93,7 @@ try {
         $usfNameIntern = (string) $field->getValue('usf_name_intern');
         $category = (string) $field->getValue('cat_name');
         $show = in_array($usfId, $displayed, true);
-        $loginHere = $field->getValue('cat_name_intern') === 'BASIC_DATA' && $config['usr_login_name']['displayed'];
+        $loginHere = $field->getValue('cat_name_intern') === 'BASIC_DATA' && $config['usr_login_name']['displayed'] && !$applicationService->isEnabled();
 
         if (!$show && !($loginHere && !isset($categories[$catId]))) {
             continue;
@@ -95,7 +107,7 @@ try {
                 'fields' => array()
             );
 
-            // Anmeldename am Anfang der Stammdaten
+            // Anmeldename (nur ohne eigenes Antragsverfahren) am Anfang der Stammdaten
             if ($loginHere) {
                 $loginText = Helper::createHtml($config['usr_login_name']['fieldtext'] ?? '');
                 $form->addInput('usr_login_name', $gL10n->get('SYS_USERNAME'), '', array(

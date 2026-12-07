@@ -3,7 +3,8 @@
  ***********************************************************************************************
  * Beitrittserklärung – Antrag speichern
  *
- * Abgewandelte Fassung von profile_save.php: legt den Antrag als Registrierung von Admidio an.
+ * Abgewandelte Fassung von profile_save.php: legt den Antrag als Registrierung von Admidio an oder
+ * (mit eigenem Antragsverfahren) als Kontakt ohne Login in der Antragsteller-Rolle.
  *
  * @copyright The Admidio Team
  * @see https://www.admidio.org/
@@ -14,8 +15,10 @@
 use Admidio\Infrastructure\Exception;
 use Admidio\Infrastructure\Utils\StringUtils;
 use Admidio\UI\Presenter\PagePresenter;
+use Admidio\Users\Entity\User;
 use Admidio\Users\Entity\UserRegistration;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 use AdmidioPlugin\DeclarationOfMembership\Service\FormValidation;
 
 try {
@@ -38,8 +41,11 @@ try {
     $_SESSION['pdm_profile_request_time'] = time();
 
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_COMPLETE_ENTRY');
-    // die Daten werden als Registrierung in Admidio gespeichert
-    $user = new UserRegistration($gDb, $gProfileFields);
+    $applicationService = new ApplicationService($pPreferences);
+
+    $user = $applicationService->isEnabled()
+        ? new User($gDb, $gProfileFields)                 // eigenes Antragsverfahren: Kontakt ohne Login
+        : new UserRegistration($gDb, $gProfileFields);    // ohne Antragsverfahren: Registrierung von Admidio
 
     $displayed = array_map('intval', (array) $config['fields']['profile_fields']);
 
@@ -107,33 +113,36 @@ try {
     }
 
     // Anmeldename nur prüfen und speichern, wenn er abgefragt wurde
-    if ($config['usr_login_name']['displayed']) {
-        $loginName = trim((string) ($_POST['usr_login_name'] ?? ''));
-        if ($config['usr_login_name']['required'] && $loginName === '') {
-            throw new Exception('SYS_FIELD_EMPTY', array($gL10n->get('SYS_USERNAME')));
-        }
-        if ($loginName !== '') {
-            $exists = (int) $gDb->queryPrepared(
-                'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE LOWER(usr_login_name) = LOWER(?)',
-                array($loginName)
-            )->fetchColumn() > 0;
-            if ($exists) {
-                throw new Exception('SYS_LOGIN_NAME_EXIST');
+    // (im eigenen Antragsverfahren erhalten Antragsteller keinen Anmeldenamen und damit keinen Login)
+    if (!$applicationService->isEnabled()) {
+        if ($config['usr_login_name']['displayed']) {
+            $loginName = trim((string) ($_POST['usr_login_name'] ?? ''));
+            if ($config['usr_login_name']['required'] && $loginName === '') {
+                throw new Exception('SYS_FIELD_EMPTY', array($gL10n->get('SYS_USERNAME')));
             }
-            if (!$user->setValue('usr_login_name', $loginName)) {
-                throw new Exception('SYS_FIELD_INVALID_CHAR', array($gL10n->get('SYS_USERNAME')));
+            if ($loginName !== '') {
+                $exists = (int) $gDb->queryPrepared(
+                    'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE LOWER(usr_login_name) = LOWER(?)',
+                    array($loginName)
+                )->fetchColumn() > 0;
+                if ($exists) {
+                    throw new Exception('SYS_LOGIN_NAME_EXIST');
+                }
+                if (!$user->setValue('usr_login_name', $loginName)) {
+                    throw new Exception('SYS_FIELD_INVALID_CHAR', array($gL10n->get('SYS_USERNAME')));
+                }
             }
+        } elseif ($config['options']['auto_login_name']) {
+            // zufälliger Anmeldename; zur Sicherheit auf Eindeutigkeit prüfen
+            do {
+                $autoLoginName = bin2hex(random_bytes(10));
+                $exists = (int) $gDb->queryPrepared(
+                    'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE usr_login_name = ?',
+                    array($autoLoginName)
+                )->fetchColumn() > 0;
+            } while ($exists);
+            $user->setValue('usr_login_name', $autoLoginName);
         }
-    } elseif ($config['options']['auto_login_name']) {
-        // zufälliger Anmeldename; zur Sicherheit auf Eindeutigkeit prüfen
-        do {
-            $autoLoginName = bin2hex(random_bytes(10));
-            $exists = (int) $gDb->queryPrepared(
-                'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE usr_login_name = ?',
-                array($autoLoginName)
-            )->fetchColumn() > 0;
-        } while ($exists);
-        $user->setValue('usr_login_name', $autoLoginName);
     }
 
     // Captcha von Admidio prüfen (wenn es in den Einstellungen von Admidio aktiviert ist)
@@ -144,14 +153,23 @@ try {
     /* ------------------------------------------------------------ */
     // Daten speichern
     /* ------------------------------------------------------------ */
-    $gDb->startTransaction();
-    $user->save();
-    $gDb->endTransaction();
-    $user->notifyAuthorizedMembers();
+    $optinPending = false;
+
+    if ($applicationService->isEnabled()) {
+        $optinPending = $applicationService->createApplication($user);
+    } else {
+        $gDb->startTransaction();
+        $user->save();
+        $gDb->endTransaction();
+        $user->notifyAuthorizedMembers();
+    }
 
     unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
 
-    Helper::sendAutoreplyMail($pPreferences, $user);
+    // beim Opt-in wird die automatische Antwortmail erst nach der Bestätigung gesendet
+    if (!$optinPending) {
+        Helper::sendAutoreplyMail($pPreferences, $user);
+    }
 
     if ($config['options']['kiosk_mode']) {
         $gMessage->setForwardUrl(Helper::url('index.php'), 2000);
@@ -159,11 +177,23 @@ try {
         // => EXIT
     }
 
+    $savedText = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED');
+    if ($applicationService->isEnabled()) {
+        $custom = (string) ($config['application_texts']['saved_page'] ?? '');
+        $savedText = trim(strip_tags($custom)) !== ''
+            ? $custom
+            : ($optinPending ? ApplicationService::getDefaultText('saved_page_optin') : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED'));
+        $savedText = StringUtils::strMultiReplace($savedText, array_map(
+            static fn($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'),
+            ApplicationService::getDefaultReplaces($user)
+        ));
+    }
+
     $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_saved', $headline);
     $gNavigation->addUrl(CURRENT_URL, $headline);
     $page->addTemplateFolder(Helper::templateDir());
     $page->addCssFile(Helper::asset('app.css'));
-    $page->assignSmartyVariable('pdmSavedText', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED'));
+    $page->assignSmartyVariable('pdmSavedText', $savedText);
     $page->assignSmartyVariable('pdmExitUrl', $gHomepage);
     $page->assignSmartyVariable('pdmContinueUrl', Helper::url('index.php'));
     $page->addTemplateFile('save.exit.or.continue.plugin.declarationofmembership.tpl');
