@@ -1,0 +1,28 @@
+/*
+ * Beitrittserklärung – Ergänzungen zu Bootstrap 5
+ * Nur Bootstrap-Variablen, keine festen Farben: hell und dunkel funktionieren gleich.
+ */
+
+/* Einleitungs-, Schluss- und Infotexte */
+.pdm-text {
+    color: var(--bs-body-color);
+}
+.pdm-text a {
+    color: var(--bs-link-color);
+}
+.pdm-text-preview {
+    background-color: var(--bs-tertiary-bg);
+    overflow-wrap: anywhere;
+}
+
+/* Kategorien im Formular */
+.pdm-fieldset legend {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+/* sichtbarer Fokus auch für Links in den Einstellungen */
+.pdm-preferences a:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
+    outline-offset: 2px;
+}
