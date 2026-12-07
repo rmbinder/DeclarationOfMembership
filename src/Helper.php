@@ -30,7 +30,7 @@ if (!defined('ADMIDIO_PATH')) {
 final class Helper
 {
     /** Kennung des Plugins = Name des Plugin-Ordners = com_name_intern */
-    public const PLUGIN_ID = 'DeclarationOfMembership';
+    public const PLUGIN_ID = 'declarationofmembership';
 
     /** Bootstrap-Icon des Plugins (Menü, Navigation) */
     public const ICON = 'bi-person-fill-add';

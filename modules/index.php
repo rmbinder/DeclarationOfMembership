@@ -3,7 +3,7 @@
  ***********************************************************************************************
  * Beitrittserklärung – Formular der Beitrittserklärung
  *
- * Aufruf: plugins/DeclarationOfMembership/modules/index.php (Menüeintrag, den Admidio beim
+ * Aufruf: plugins/declarationofmembership/modules/index.php (Menüeintrag, den Admidio beim
  * Installieren anlegt). Die Seite ist auch ohne Anmeldung erreichbar.
  *
  * @copyright The Admidio Team
