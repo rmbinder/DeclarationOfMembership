@@ -40,6 +40,13 @@ the applicant is saved as a contact without login in an applicant role. Optional
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
+### Spam protection
+
+The form is protected by an invisible honeypot field, a minimum time for filling in the form and a limit of
+5 declarations per sender and 50 declarations in total per hour. In addition either the invisible ALTCHA
+(proof of work in the browser, runs on your own server, no cookies, no third parties; default) or the image captcha
+of Admidio is used. The ALTCHA libraries are bundled under libs/altcha-php and assets/altcha (MIT license).
+
 ### Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
