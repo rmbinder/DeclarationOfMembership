@@ -112,6 +112,11 @@ class ConfigTable
 
         $config['options']['kiosk_mode'] = 0;
         $config['options']['auto_login_name'] = 0;
+        // Schutz vor Bots: 'altcha' = unsichtbares ALTCHA (Standard), 'admidio' = Bildcaptcha von Admidio
+        // (ist es in Admidio ausgeschaltet, wird trotzdem ALTCHA verwendet)
+        $config['options']['captcha'] = 'altcha';
+        // geheimer Schlüssel für ALTCHA (wird automatisch erzeugt)
+        $config['options']['altcha_secret'] = '';
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
         $config['application'] = array(

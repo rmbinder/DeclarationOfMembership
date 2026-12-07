@@ -120,6 +120,15 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONFIRM_BUTTON">Confirm application now</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONFIRMATION_ALREADY_DONE">This application has already been confirmed. You do not need to do anything else; the board will process your application and inform you by email.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_BY_ADMIDIO">required by the Admidio profile field</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION">Bot protection</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ALTCHA">ALTCHA (invisible, no external services)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ADMIDIO">Admidio image captcha (setting under registration/captcha; if it is switched off there, ALTCHA is used)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC">ALTCHA: the browser solves a small computational task in the background; visitors see nothing of it. Everything runs on your own server, no data is sent to third parties and no cookies are set. JavaScript must be enabled. Image captcha: the Admidio captcha, if enabled in the Admidio registration settings; otherwise ALTCHA is used. In addition an invisible trap field (honeypot), a minimum time for filling in the form and a limit of 5 applications per sender and 50 applications in total per hour are always checked. For the limit only a keyed checksum of the IP address is stored, for one hour.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_RUNNING">Security check running, the form will be submitted automatically in a moment …</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_FAILED">The automatic security check failed. Please reload the page and try again.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_MISSING">The automatic security check could not be completed. Please make sure JavaScript is enabled, reload the page and try again.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_REJECTED">The input could not be processed. Please open the declaration of membership again and try once more.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RATE_LIMIT">Too many applications have been sent in the last hour. Please try again later.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LONG_OPEN">open for more than 3 months</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_WARNING">Refused applicants are kept with all data entered in the application (possibly including the IBAN). Under the GDPR, data that is no longer needed must be deleted: please delete such contacts regularly yourself.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IBAN_INVALID">The IBAN entered in the field #VAR1_BOLD# is not valid (check digits do not match). Please check your input for typos.</string>

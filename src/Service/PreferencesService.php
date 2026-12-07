@@ -61,6 +61,9 @@ final class PreferencesService
                 if (isset($formData['auto_login_name'])) {
                     $pPreferences->config['options']['auto_login_name'] = (int) $formData['auto_login_name'] === 1 ? 1 : 0;
                 }
+                if (isset($formData['captcha'])) {
+                    $pPreferences->config['options']['captcha'] = $formData['captcha'] === SpamProtection::MODE_ALTCHA ? SpamProtection::MODE_ALTCHA : SpamProtection::MODE_ADMIDIO;
+                }
                 $pPreferences->save();
                 if ($orgExists) {
                     $pPreferences->updateOrgId();

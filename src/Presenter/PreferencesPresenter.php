@@ -304,7 +304,7 @@ final class PreferencesPresenter
     }
 
     /**
-     * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename
+     * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots
      */
     public function createOptionsForm(): string
     {
@@ -331,6 +331,14 @@ final class PreferencesPresenter
             'property' => $config['usr_login_name']['displayed'] ? FormPresenter::FIELD_DISABLED : FormPresenter::FIELD_DEFAULT,
             'defaultValue' => (int) $config['options']['auto_login_name'],
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME_DESC'
+        ));
+        $form->addSelectBox('captcha', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION'), array(
+            'altcha' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ALTCHA'),
+            'admidio' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ADMIDIO')
+        ), array(
+            'defaultValue' => ($config['options']['captcha'] ?? 'altcha') === 'admidio' ? 'admidio' : 'altcha',
+            'showContextDependentFirstEntry' => false,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC'
         ));
         $form->addSubmitButton('adm_button_save_pdm_options', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 

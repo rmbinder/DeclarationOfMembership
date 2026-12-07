@@ -120,6 +120,15 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONFIRM_BUTTON">Antrag jetzt bestätigen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONFIRMATION_ALREADY_DONE">Dieser Antrag ist bereits bestätigt. Sie müssen nichts weiter tun, der Vorstand bearbeitet Ihren Antrag und informiert Sie per E-Mail.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_BY_ADMIDIO">Pflichtfeld laut Admidio-Profilfeld</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION">Schutz vor Bots</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ALTCHA">ALTCHA (unsichtbar, ohne externe Dienste)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_ADMIDIO">Bildcaptcha von Admidio (Einstellung unter Registrierung/Captcha; ist es dort ausgeschaltet, wird ALTCHA verwendet)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC">ALTCHA: Der Browser löst im Hintergrund eine kleine Rechenaufgabe, die Besucher sehen nichts davon. Alles läuft auf dem eigenen Server, es werden keine Daten an Dritte übertragen und keine Cookies gesetzt. JavaScript muss aktiviert sein. Bildcaptcha: das Captcha von Admidio, wenn es in den Admidio-Einstellungen für die Registrierung aktiviert ist; sonst wird ALTCHA verwendet. Zusätzlich werden immer ein unsichtbares Fangfeld (Honeypot), eine Mindestzeit zum Ausfüllen und eine Obergrenze von 5 Anträgen je Absender und 50 Anträgen insgesamt pro Stunde geprüft. Für die Obergrenze wird nur eine verschlüsselte Prüfsumme der IP-Adresse für eine Stunde gespeichert.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_RUNNING">Sicherheitsprüfung läuft, das Formular wird gleich automatisch abgeschickt …</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_FAILED">Die automatische Sicherheitsprüfung ist fehlgeschlagen. Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_CHECK_MISSING">Die automatische Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte stellen Sie sicher, dass JavaScript aktiviert ist, laden Sie die Seite neu und versuchen Sie es noch einmal.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SPAM_REJECTED">Die Eingabe konnte nicht verarbeitet werden. Bitte rufen Sie die Beitrittserklärung neu auf und versuchen Sie es noch einmal.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RATE_LIMIT">In der letzten Stunde wurden zu viele Anträge gesendet. Bitte versuchen Sie es später noch einmal.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LONG_OPEN">seit über 3 Monaten offen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_WARNING">Abgelehnte Antragsteller bleiben mit allen Angaben aus dem Antrag (ggf. auch der IBAN) gespeichert. Nach der DSGVO müssen nicht mehr benötigte Daten gelöscht werden: Bitte löschen Sie solche Kontakte regelmäßig selbst.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IBAN_INVALID">Die eingegebene IBAN im Feld #VAR1_BOLD# ist nicht gültig (Prüfziffer stimmt nicht). Bitte prüfen Sie die Eingabe auf Tippfehler.</string>
