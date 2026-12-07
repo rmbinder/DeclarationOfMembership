@@ -295,4 +295,27 @@ final class Helper
     {
         return trim(chunk_split($iban, 4, ' '));
     }
+
+    /**
+     * Sendet eine JSON-Antwort für die Formulare. <, >, &, ' und " werden als \u-Folgen kodiert, damit die Antwort
+     * auch dann kein HTML oder Skript enthalten kann, wenn ein Browser den Typ application/json ignoriert.
+     *
+     * @param array<string,mixed> $data
+     */
+    public static function sendJson(array $data): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo self::jsonText($data);
+    }
+
+    /**
+     * @param array<string,mixed> $data
+     * @psalm-taint-escape html
+     * @psalm-taint-escape has_quotes
+     */
+    private static function jsonText(array $data): string
+    {
+        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        return $json === false ? '{"status":"error","message":""}' : $json;
+    }
 }

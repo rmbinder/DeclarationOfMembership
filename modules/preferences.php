@@ -70,14 +70,12 @@ try {
             ));
             $message = (new PreferencesService())->save($getPanel, $_POST);
 
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(array('status' => 'success', 'message' => $message));
+            Helper::sendJson(array('status' => 'success', 'message' => $message));
             break;
     }
 } catch (Throwable $e) {
     if ($getMode === 'save') {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(array('status' => 'error', 'message' => $e->getMessage()));
+        Helper::sendJson(array('status' => 'error', 'message' => $e->getMessage()));
     } else {
         $gMessage->show($e->getMessage());
     }

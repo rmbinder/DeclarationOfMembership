@@ -78,14 +78,12 @@ try {
             $pPreferences->save();
 
             $gNavigation->deleteLastUrl();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(array('status' => 'success', 'message' => $gL10n->get('SYS_SAVE_DATA'), 'url' => $gNavigation->getUrl()));
+            Helper::sendJson(array('status' => 'success', 'message' => $gL10n->get('SYS_SAVE_DATA'), 'url' => $gNavigation->getUrl()));
             break;
     }
 } catch (Throwable $e) {
     if ($getMode === 'save') {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(array('status' => 'error', 'message' => $e->getMessage()));
+        Helper::sendJson(array('status' => 'error', 'message' => $e->getMessage()));
     } else {
         $gMessage->show($e->getMessage());
     }
