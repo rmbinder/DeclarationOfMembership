@@ -13,5 +13,5 @@ if (basename($_SERVER['SCRIPT_FILENAME']) === 'version.php') {
     exit('This page may not be called directly!');
 }
 
-$plugin_version = '3.0.2';
-$plugin_stand = '11.08.2026';
+$plugin_version = '4.0.0-Beta.1';
+$plugin_stand = '07.12.2026';
