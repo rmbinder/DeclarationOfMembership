@@ -40,6 +40,14 @@ the applicant is saved as a contact without login in an applicant role. Optional
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
+### Menu item
+
+By default the rights of the menu administration of Admidio apply. With the option *Show menu entry to:
+Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Options)
+the menu entry is shown to visitors who are not logged in, to administrators, to the roles with access to the settings
+or the list of applications and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
+then; the link to the form still works for everybody.
+
 ### Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
