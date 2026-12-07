@@ -32,7 +32,15 @@ The settings of version 3.x are taken over, and the existing menu item now point
 If the old plugin is removed only after version 4.0 was uploaded, Admidio disables version 4.0
 at the same time. Enable it again in the plugin manager; nothing else is lost.
 
+### Application procedure (optional)
+
+Without the application procedure every declaration is saved as a registration of Admidio, as before.
+With the application procedure (Settings > Extensions > ONLINE - Declaration of Membership > Application procedure)
+the applicant is saved as a contact without login in an applicant role. Optionally the applicant has to confirm
+the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
+accepted applicants become members of the selected member role.
+
 ### Uninstallation
 
-Remove the plugin in the plugin manager. All settings of the plugin are deleted;
+Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
 registrations and members that were already saved are kept.
