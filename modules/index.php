@@ -57,9 +57,6 @@ try {
     $page->addTemplateFolder(Helper::templateDir());
     $page->addCssFile(Helper::asset('app.css'));
 
-    if (Helper::isUserAuthorizedForPreferences($pPreferences)) {
-        $page->addPageFunctionsMenuItem('menu_item_pdm_preferences', $gL10n->get('SYS_SETTINGS'), Helper::url('preferences.php'), 'bi-gear-fill');
-    }
     if ($applicationService->isEnabled() && ApplicationService::isUserAuthorizedForApplications($pPreferences)) {
         $page->addPageFunctionsMenuItem(
             'menu_item_pdm_applications',
