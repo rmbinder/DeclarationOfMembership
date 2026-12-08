@@ -1,5 +1,10 @@
 <?php
-namespace Plugins\DeclarationOfMembership\classes\Service;
+namespace AdmidioPlugin\DeclarationOfMembership\Service;
+
+if (!defined('ADMIDIO_PATH')) {
+    exit('This page may not be called directly!');
+}
+
 
 use Admidio\Infrastructure\Exception;
 use Securimage;
@@ -12,9 +17,8 @@ use Securimage;
  * an Exception will be thrown. To catch this exception all method calls of this class should
  * be within a try and catch structure. Also, all method are declared static.
  *
- * Das ist die Original FormValidation-Klasse aus Admidio 4
- * Unter Admidio 5 ist diese Klasse "deprecated", man soll deshalb die Methode validateCaptcha aus der FormPresenter-Klasse verwenden
- * Die Methode validateCaptcha ist aber nicht als static deklariert und kann deshalb nicht über FormPresenter::validateCaptcha aufgerufen werden
+ * Statische Prüfung des Bildcaptchas (FormPresenter::validateCaptcha ist nicht statisch und
+ * kann hier deshalb nicht verwendet werden).
  * 
  * **Code example**
  * ```

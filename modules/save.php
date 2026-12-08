@@ -1,0 +1,173 @@
+<?php
+/**
+ ***********************************************************************************************
+ * Beitrittserklärung – Antrag speichern
+ *
+ * Abgewandelte Fassung von profile_save.php: legt den Antrag als Registrierung von Admidio an.
+ *
+ * @copyright The Admidio Team
+ * @see https://www.admidio.org/
+ * @license https://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2.0 only
+ ***********************************************************************************************
+ */
+
+use Admidio\Infrastructure\Exception;
+use Admidio\Infrastructure\Utils\StringUtils;
+use Admidio\UI\Presenter\PagePresenter;
+use Admidio\Users\Entity\UserRegistration;
+use AdmidioPlugin\DeclarationOfMembership\Helper;
+use AdmidioPlugin\DeclarationOfMembership\Service\FormValidation;
+
+try {
+    require_once(__DIR__ . '/../../../system/common.php');
+
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+        admRedirect(Helper::url('index.php'));
+        // => EXIT
+    }
+
+    // das Formular muss in dieser Sitzung ausgegeben worden sein (prüft das CSRF-Token)
+    $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
+
+    $pPreferences = Helper::config();
+    $config = $pPreferences->config;
+
+    // Eingaben für die Rückkehr zum Formular nach einem Fehler merken
+    // (ohne Sicherheitsfelder; gilt nur kurz, siehe index.php)
+    $_SESSION['pdm_profile_request'] = array_diff_key($_POST, array_flip(array('adm_csrf_token', 'adm_captcha_code')));
+    $_SESSION['pdm_profile_request_time'] = time();
+
+    $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_COMPLETE_ENTRY');
+    // die Daten werden als Registrierung in Admidio gespeichert
+    $user = new UserRegistration($gDb, $gProfileFields);
+
+    $displayed = array_map('intval', (array) $config['fields']['profile_fields']);
+
+    foreach ($gProfileFields->getProfileFields() as $field) {
+        $postId = 'usf-' . $field->getValue('usf_id');
+        if (!in_array((int) $field->getValue('usf_id'), $displayed, true)) {
+            continue;
+        }
+
+        // Pflichtfelder auch auf dem Server prüfen; eine nicht angehakte Checkbox gilt als leer
+        if (Helper::isRequiredFormField($pPreferences, $field)) {
+            $postValue = $_POST[$postId] ?? '';
+            if ((is_array($postValue) && count(array_filter($postValue, 'strlen')) === 0)
+                || (!is_array($postValue) && trim((string) $postValue) === '')
+                || ($field->getValue('usf_type') === 'CHECKBOX' && (string) $postValue !== '1')) {
+                throw new Exception('SYS_FIELD_EMPTY', array($field->getValue('usf_name')));
+            }
+        }
+
+        if (isset($_POST[$postId])) {
+            $postValue = $_POST[$postId];
+            if (is_array($postValue)) {
+                // Mehrfachauswahl: nur angebotene Werte übernehmen
+                $postValue = implode(',', array_map(static fn($v): string => StringUtils::strStripTags((string) $v), $postValue));
+            } else {
+                $postValue = StringUtils::strStripTags((string) $postValue);
+            }
+            $fieldValue = Helper::normalizeValue($field, $postValue);
+
+            if (Helper::isIbanField($field) && $fieldValue !== '') {
+                if (!Helper::isValidIbanChecksum($fieldValue)) {
+                    throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_IBAN_INVALID', array($field->getValue('usf_name')));
+                }
+                // bevorzugt in Vierergruppen speichern; lässt der reguläre Ausdruck des Feldes das nicht zu, ohne Leerzeichen
+                try {
+                    $returnCode = $user->setValue($field->getValue('usf_name_intern'), Helper::formatIban($fieldValue));
+                } catch (Exception $e) {
+                    $returnCode = $user->setValue($field->getValue('usf_name_intern'), $fieldValue);
+                }
+            } else {
+                $returnCode = $user->setValue($field->getValue('usf_name_intern'), $fieldValue);
+            }
+
+            if (!$returnCode) {
+                switch ($field->getValue('usf_type')) {
+                    case 'CHECKBOX':
+                        throw new Exception('SYS_FIELD_INVALID_INPUT', array($field->getValue('usf_name')));
+                    case 'DATE':
+                        throw new Exception('SYS_DATE_INVALID', array($field->getValue('usf_name'), $gSettingsManager->getString('system_date')));
+                    case 'EMAIL':
+                        throw new Exception('SYS_EMAIL_INVALID', array($field->getValue('usf_name')));
+                    case 'NUMBER':
+                    case 'DECIMAL':
+                        throw new Exception('SYS_FIELD_NUMERIC', array($field->getValue('usf_name')));
+                    case 'PHONE':
+                        throw new Exception('SYS_PHONE_INVALID_CHAR', array($field->getValue('usf_name')));
+                    case 'URL':
+                        throw new Exception('SYS_URL_INVALID_CHAR', array($field->getValue('usf_name')));
+                }
+            }
+        } elseif ($field->getValue('usf_type') === 'CHECKBOX') {
+            // Checkboxen übergeben ohne Haken keinen Wert
+            $user->setValue($field->getValue('usf_name_intern'), '0');
+        }
+    }
+
+    // Anmeldename nur prüfen und speichern, wenn er abgefragt wurde
+    if ($config['usr_login_name']['displayed']) {
+        $loginName = trim((string) ($_POST['usr_login_name'] ?? ''));
+        if ($config['usr_login_name']['required'] && $loginName === '') {
+            throw new Exception('SYS_FIELD_EMPTY', array($gL10n->get('SYS_USERNAME')));
+        }
+        if ($loginName !== '') {
+            $exists = (int) $gDb->queryPrepared(
+                'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE LOWER(usr_login_name) = LOWER(?)',
+                array($loginName)
+            )->fetchColumn() > 0;
+            if ($exists) {
+                throw new Exception('SYS_LOGIN_NAME_EXIST');
+            }
+            if (!$user->setValue('usr_login_name', $loginName)) {
+                throw new Exception('SYS_FIELD_INVALID_CHAR', array($gL10n->get('SYS_USERNAME')));
+            }
+        }
+    } elseif ($config['options']['auto_login_name']) {
+        // zufälliger Anmeldename; zur Sicherheit auf Eindeutigkeit prüfen
+        do {
+            $autoLoginName = bin2hex(random_bytes(10));
+            $exists = (int) $gDb->queryPrepared(
+                'SELECT COUNT(*) FROM ' . TBL_USERS . ' WHERE usr_login_name = ?',
+                array($autoLoginName)
+            )->fetchColumn() > 0;
+        } while ($exists);
+        $user->setValue('usr_login_name', $autoLoginName);
+    }
+
+    // Captcha von Admidio prüfen (wenn es in den Einstellungen von Admidio aktiviert ist)
+    if ($gSettingsManager->getBool('captcha_enabled')) {
+        FormValidation::checkCaptcha((string) ($_POST['adm_captcha_code'] ?? ''));
+    }
+
+    /* ------------------------------------------------------------ */
+    // Daten speichern
+    /* ------------------------------------------------------------ */
+    $gDb->startTransaction();
+    $user->save();
+    $gDb->endTransaction();
+    $user->notifyAuthorizedMembers();
+
+    unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
+
+    Helper::sendAutoreplyMail($pPreferences, $user);
+
+    if ($config['options']['kiosk_mode']) {
+        $gMessage->setForwardUrl(Helper::url('index.php'), 2000);
+        $gMessage->show($gL10n->get('SYS_SAVE_DATA'));
+        // => EXIT
+    }
+
+    $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_saved', $headline);
+    $gNavigation->addUrl(CURRENT_URL, $headline);
+    $page->addTemplateFolder(Helper::templateDir());
+    $page->addCssFile(Helper::asset('app.css'));
+    $page->assignSmartyVariable('pdmSavedText', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SAVED'));
+    $page->assignSmartyVariable('pdmExitUrl', $gHomepage);
+    $page->assignSmartyVariable('pdmContinueUrl', Helper::url('index.php'));
+    $page->addTemplateFile('save.exit.or.continue.plugin.declarationofmembership.tpl');
+    $page->show();
+} catch (Throwable $e) {
+    handleException($e);
+}

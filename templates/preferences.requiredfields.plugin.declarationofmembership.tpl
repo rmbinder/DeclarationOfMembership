@@ -1,49 +1,32 @@
 <form {foreach $attributes as $attribute}
         {$attribute@key}="{$attribute}"
     {/foreach}>
-   
-    {$lastCategory = ''}
-           
-    {foreach $elements as $key => $profileField}
-     
-        {if {array_key_exists array=$profileField key="category"}}
-            {if $profileField.category != $lastCategory}
-                {if $lastCategory != ''}   
-                    {include 'sys-template-parts/form.multiline.tpl' data=$elements["{$lastCatId}_posttext"]}
-                    </div></div>
-                {/if}
-                
-                {$lastCategory = {$profileField.category}}
-                    
-                <div class="card admidio-field-group">
-                    <hr />
-                    <div class="card-header">{$profileField.category}</div>
-                    <div class="card-body">
-            {/if}
+    {include 'sys-template-parts/form.input.tpl' data=$elements['adm_csrf_token']}
 
-            {if {array_key_exists array=$elements key="{$profileField.catid}_pretext"} && $key == "{$profileField.catid}_pretext"}       
-                {include 'sys-template-parts/form.multiline.tpl' data=$profileField}
-                {$lastCatId = {$profileField.catid}}
-            {/if} 
-            
-            {if (($key != "{$profileField.catid}_pretext") && ($key != "{$profileField.catid}_posttext"))}
-                {if $profileField.type == 'checkbox'}
-                    {include 'sys-template-parts/form.checkbox.tpl' data=$profileField}
-                {elseif $profileField.type == 'multiline'}
-                    {include 'sys-template-parts/form.multiline.tpl' data=$profileField}
-                {/if}     
-             {/if} 
-        {/if}
-        
+    {if count($pdmCategories) eq 0}
+        <div class="alert alert-info" role="status">
+            <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS')}
+        </div>
+    {/if}
+
+    {foreach $pdmCategories as $category}
+        <fieldset class="border rounded-3 p-3 mb-3">
+            <legend class="float-none w-auto px-2 fs-6 fw-semibold mb-0">{$category.name}</legend>
+            {include 'sys-template-parts/form.multiline.tpl' data=$elements[$category.pre]}
+            {if $category.login}
+                {include 'sys-template-parts/form.checkbox.tpl' data=$elements['usr_login_name_rqd']}
+                {include 'sys-template-parts/form.multiline.tpl' data=$elements['usr_login_name_fieldtext']}
+                <hr class="my-2">
+            {/if}
+            {foreach $category.fields as $usfId}
+                {include 'sys-template-parts/form.checkbox.tpl' data=$elements["rqd_{$usfId}"]}
+                {include 'sys-template-parts/form.multiline.tpl' data=$elements["fieldtext_{$usfId}"]}
+            {/foreach}
+            {include 'sys-template-parts/form.multiline.tpl' data=$elements[$category.post]}
+        </fieldset>
     {/foreach}
-      
-    {include 'sys-template-parts/form.multiline.tpl' data=$elements["{$lastCatId}_posttext"]}
-                
-                    </div>
-                </div>
-    <hr />
-        
+
+    {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_save_pdm_requiredfields']}
     <div class="form-alert" style="display: none;">&nbsp;</div>
-    {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_save']}
-    
 </form>
+{$javascript}
