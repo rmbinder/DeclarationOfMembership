@@ -111,7 +111,7 @@ try {
             $page->addHtml($html);
             $page->addJavascript('
                 $("form.pdm-text-reset").on("submit", function (event) {
-                    if (!window.confirm(' . json_encode($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_RESET_CONFIRM')) . ')) {
+                    if (!window.confirm(' . json_encode($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_RESET_CONFIRM'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ')) {
                         event.preventDefault();
                     }
                 });', true);
@@ -163,8 +163,7 @@ try {
             $pPreferences->save();
 
             $gNavigation->deleteLastUrl();
-            header('Content-Type: application/json; charset=utf-8');
-            echo json_encode(array('status' => 'success', 'message' => $gL10n->get('SYS_SAVE_DATA'), 'url' => $gNavigation->getUrl()));
+            Helper::sendJson(array('status' => 'success', 'message' => $gL10n->get('SYS_SAVE_DATA'), 'url' => $gNavigation->getUrl()));
             break;
 
         case 'reset':
@@ -183,8 +182,7 @@ try {
     }
 } catch (Throwable $e) {
     if ($getMode === 'save') {
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(array('status' => 'error', 'message' => $e->getMessage()));
+        Helper::sendJson(array('status' => 'error', 'message' => $e->getMessage()));
     } else {
         $gMessage->show($e->getMessage());
     }
