@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<psalm
+    errorLevel="8"
+    findUnusedBaselineEntry="false"
+    findUnusedCode="false"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="." />
+            <ignoreFiles allowMissingFiles="true">
+                <directory name="vendor" />
+            </ignoreFiles>
+    </projectFiles>
+
+    <!-- Unbekannte Admidio-Klassen/Funktionen ignorieren, damit nur Sicherheitslücken gemeldet werden -->
+    <issueHandlers>
+        <UndefinedClass errorLevel="suppress" />
+        <UndefinedFunction errorLevel="suppress" />
+        <UndefinedGlobalVariable errorLevel="suppress" />
+        <UndefinedConstant errorLevel="suppress" />
+        <!-- Die Includes system/common.php und system/login_valid.php gehören zum Admidio-Core, der im Scan nicht vorhanden ist -->
+        <MissingFile errorLevel="suppress" />
+        <!-- Admidio\Infrastructure\Exception gehört zum Admidio-Core; ohne ihn weiß Psalm nicht, dass sie Throwable ist -->
+        <InvalidThrow errorLevel="suppress" />
+        <InvalidCatch errorLevel="suppress" />
+    </issueHandlers>
+</psalm>
