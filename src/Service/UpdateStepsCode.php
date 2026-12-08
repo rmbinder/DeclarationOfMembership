@@ -3,9 +3,9 @@
  ***********************************************************************************************
  * DeclarationOfMembership – Schritte beim Installieren und Aktualisieren (db_scripts/update_*.xml)
  *
- * Admidio führt die Schritte beim Installieren unter Administration → Erweiterungen von vorne aus.
- * Jeder Schritt läuft deshalb auch auf einer Datenbank, in der schon alles vorhanden ist, und
- * verändert vorhandene Daten nicht.
+ * Admidio führt die Schritte beim Installieren aus, wenn eine Version vor Admidio 6 übernommen wird
+ * (siehe isTakeOver()). Jeder Schritt läuft auch auf einer Datenbank, in der schon alles vorhanden
+ * ist, und verändert vorhandene Daten nicht.
  *
  * Einstellungen einer Version 3.x (Tabelle …_plugin_preferences, Zeilen „PDM__…“) werden
  * unverändert weiterverwendet. Entfernt wird nur der Abschnitt „install“, den das Installations-
@@ -38,6 +38,22 @@ final class UpdateStepsCode
     public static function setDatabase(Database $database): void
     {
         self::$db = $database;
+    }
+
+    /**
+     * Wird eine Version vor Admidio 6 übernommen? Das ist der Fall, wenn die Konfigurationstabelle
+     * schon Einstellungen der Beitrittserklärung enthält. Admidio führt dann bei der Installation die
+     * Update-Schritte aus (Einstellungen ergänzen, alten Menüeintrag übernehmen).
+     */
+    public static function isTakeOver(): bool
+    {
+        $tableName = ConfigTable::getTableNameStatic();
+        if (!self::$db->tableExists($tableName)) {
+            return false;
+        }
+
+        $sql = 'SELECT COUNT(*) FROM ' . $tableName . ' WHERE SUBSTRING(plp_name, 1, 5) = ?';
+        return (int) self::$db->queryPrepared($sql, array(ConfigTable::SHORTCUT . '__'))->fetchColumn() > 0;
     }
 
     /**
