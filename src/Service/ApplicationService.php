@@ -732,7 +732,10 @@ class ApplicationService
         $email = new Email();
         $email->setSender($senderEmail, $gCurrentOrganization->getValue('org_longname'));
         $email->setSubject(StringUtils::strMultiReplace($this->getText($type . '_subject'), $replaces));
-        $email->setText(StringUtils::strMultiReplace($this->getText($type . '_body'), $replaces));
+        // Zeilenumbruch nach <br> und Absatzende, damit der Textteil der Mail nicht in einer Zeile steht
+        $body = StringUtils::strMultiReplace($this->getText($type . '_body'), $replaces);
+        $body = (string) preg_replace('/(<br\s*\/?>|<\/p>|<\/div>|<\/li>)(?!\r?\n)/i', "$1\n", $body);
+        $email->setText($body);
         $email->setHtmlMail();
 
         return $email;
