@@ -43,4 +43,5 @@ accepted applicants become members of the selected member role.
 ### Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
-registrations and members that were already saved are kept.
+registrations and members that were already saved are kept. The folder adm_my_files/declarationofmembership
+is deleted as well. To keep the data, disable the plugin instead of removing it.

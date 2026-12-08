@@ -7,6 +7,8 @@
  * Angaben aus dem Formular, ggf. auch der IBAN. Ohne das Plugin könnte sie niemand mehr bestätigen,
  * sie blieben aber dauerhaft gespeichert. SQL allein kann Benutzer nicht sauber löschen, deshalb
  * geschieht das hier über Admidio. Bestätigte Antragsteller und Mitglieder bleiben erhalten.
+ * Außerdem wird der Datenordner adm_my_files/declarationofmembership gelöscht (Markierungsdatei für
+ * das tägliche Löschen abgelaufener Anträge).
  * Ein zweiter Lauf nach einem abgebrochenen Entfernen findet nichts mehr und schadet nicht.
  *
  * @copyright The Admidio Team
@@ -15,6 +17,8 @@
  ***********************************************************************************************
  */
 
+use Admidio\Infrastructure\Utils\FileSystemUtils;
+use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
@@ -22,3 +26,5 @@ if (!defined('ADMIDIO_PATH')) {
 }
 
 ApplicationService::dropTable();
+
+FileSystemUtils::deleteDirectoryIfExists(ADMIDIO_PATH . FOLDER_DATA . '/' . Helper::PLUGIN_ID, true);
