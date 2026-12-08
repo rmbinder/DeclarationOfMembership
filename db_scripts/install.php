@@ -3,7 +3,7 @@
  ***********************************************************************************************
  * DeclarationOfMembership – wird von Admidio bei der Installation ausgeführt
  *
- * Legt die Konfigurationstabelle an, falls sie fehlt. Die Einstellungen ergänzt das Plugin beim
+ * Legt die Konfigurationstabelle und die Tabelle für unbestätigte Anträge an, falls sie fehlen. Die Einstellungen ergänzt das Plugin beim
  * ersten Aufruf in jeder Organisation selbst.
  *
  * @copyright The Admidio Team
@@ -13,9 +13,11 @@
  */
 
 use AdmidioPlugin\DeclarationOfMembership\Config\ConfigTable;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
 }
 
 ConfigTable::createTable();
+ApplicationService::createTable();

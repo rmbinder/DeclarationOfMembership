@@ -21,8 +21,18 @@
     font-weight: 600;
 }
 
-/* sichtbarer Fokus auch für Links in den Einstellungen */
+/* sichtbarer Fokus auch für Links und Schaltflächen in Tabellen */
+.pdm-applications a:focus-visible,
+.pdm-applications button:focus-visible,
 .pdm-preferences a:focus-visible {
     outline: 2px solid var(--bs-focus-ring-color, var(--bs-primary));
     outline-offset: 2px;
+}
+
+/* Tabellen auf kleinen Bildschirmen: Aktionen umbrechen statt abschneiden */
+@media (max-width: 575.98px) {
+    .pdm-applications .pdm-application-action {
+        display: block;
+        margin-bottom: .25rem;
+    }
 }

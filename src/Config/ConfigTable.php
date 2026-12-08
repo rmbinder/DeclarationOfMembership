@@ -23,6 +23,7 @@ namespace AdmidioPlugin\DeclarationOfMembership\Config;
 use Admidio\Infrastructure\Database;
 use Admidio\Infrastructure\Plugins\PluginRegistry;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
+use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -101,6 +102,8 @@ class ConfigTable
 
         // weitere Rollen mit Zugriff auf die Einstellungen (Administratoren dürfen immer)
         $config['access']['preferences'] = array();
+        // Rollen mit Zugriff auf die Antragsliste; sie werden auch über neue Anträge benachrichtigt
+        $config['access']['applications'] = array();
 
         $config['emailnotification'] = array(
             'access_to_module' => '0',
@@ -110,6 +113,31 @@ class ConfigTable
 
         $config['options']['kiosk_mode'] = 0;
         $config['options']['auto_login_name'] = 0;
+
+        // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
+        $config['application'] = array(
+            'enabled' => '0',
+            'applicant_role' => '0',
+            'member_role' => '0',
+            'optin' => '1',
+            'optin_days' => '14',
+            'delete_refused' => '1',
+            'send_login' => '0'
+        );
+
+        // Texte des Antragsverfahrens; leer = Standardtext aus der Sprachdatei
+        $config['application_texts'] = array(
+            'optin_subject' => '',
+            'optin_body' => '',
+            'notify_subject' => '',
+            'notify_body' => '',
+            'accept_subject' => '',
+            'accept_body' => '',
+            'refuse_subject' => '',
+            'refuse_body' => '',
+            'confirm_page' => '',
+            'saved_page' => ''
+        );
 
         $config['usr_login_name'] = array(
             'displayed' => '0',
@@ -121,13 +149,14 @@ class ConfigTable
     }
 
     /**
-     * Legt die Konfigurationstabelle an, falls es sie noch nicht gibt, ergänzt
+     * Legt die Konfigurationstabelle und die Antragstabelle an, falls es sie noch nicht gibt, ergänzt
      * fehlende Einstellungen mit Standardwerten und entfernt Einstellungen, die das Plugin nicht mehr kennt.
      * Vorhandene Werte bleiben unverändert.
      */
     public function init(): void
     {
         self::createTable();
+        ApplicationService::createTable();
 
         $this->read();
 

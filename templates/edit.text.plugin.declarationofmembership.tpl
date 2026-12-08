@@ -1,4 +1,4 @@
-{* Bearbeiten eines Textes (automatische Antwortmail) *}
+{* Bearbeiten eines Textes (automatische Antwortmail, Texte des Antragsverfahrens) *}
 <form {foreach $attributes as $attribute}
         {$attribute@key}="{$attribute}"
     {/foreach}>
