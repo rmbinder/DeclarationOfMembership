@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- DeclarationOfMembership 4.0: Tabellen anlegen, Konfiguration ergänzen, vorhandenen Menüeintrag übernehmen. -->
-<update>
-    <step id="10">UpdateStepsCode::updateStep10TabellenAnlegen</step>
-    <step id="20">UpdateStepsCode::updateStep20KonfigurationErgaenzen</step>
-    <step id="30">UpdateStepsCode::updateStep30MenueUebernehmen</step>
-    <step>stop</step>
-</update>
