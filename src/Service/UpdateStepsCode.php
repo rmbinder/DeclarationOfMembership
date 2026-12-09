@@ -4,7 +4,7 @@
  * DeclarationOfMembership – Schritte beim Installieren und Aktualisieren (db_scripts/update_*.xml)
  *
  * Admidio führt die Schritte beim Installieren aus, wenn eine Version vor Admidio 6 übernommen wird
- * (siehe isTakeOver()). Jeder Schritt läuft auch auf einer Datenbank, in der schon alles vorhanden
+ * (siehe isTakeOver()), und zwar nach db_scripts/install.sql. Jeder Schritt läuft auch auf einer Datenbank, in der schon alles vorhanden
  * ist, und verändert vorhandene Daten nicht.
  *
  * Einstellungen einer Version 3.x (Tabelle …_plugin_preferences, Zeilen „PDM__…“) werden

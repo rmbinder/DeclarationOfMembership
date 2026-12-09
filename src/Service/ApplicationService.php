@@ -67,7 +67,8 @@ class ApplicationService
     }
 
     /**
-     * Legt die Tabelle für die unbestätigten Anträge an, falls es sie noch nicht gibt
+     * Legt die Tabelle für die unbestätigten Anträge an, falls es sie noch nicht gibt.
+     * Nur für die Update-Schritte; bei einer neuen Installation legt db_scripts/install.sql sie an.
      *
      * @return void
      * @throws Exception
