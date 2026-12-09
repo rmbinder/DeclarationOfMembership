@@ -23,7 +23,6 @@ namespace AdmidioPlugin\DeclarationOfMembership\Config;
 use Admidio\Infrastructure\Database;
 use Admidio\Infrastructure\Plugins\PluginRegistry;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
-use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -149,15 +148,12 @@ class ConfigTable
     }
 
     /**
-     * Legt die Konfigurationstabelle und die Antragstabelle an, falls es sie noch nicht gibt, ergänzt
-     * fehlende Einstellungen mit Standardwerten und entfernt Einstellungen, die das Plugin nicht mehr kennt.
-     * Vorhandene Werte bleiben unverändert.
+     * Ergänzt fehlende Einstellungen mit Standardwerten und entfernt Einstellungen, die das Plugin nicht
+     * mehr kennt. Vorhandene Werte bleiben unverändert. Die Tabellen legt Admidio beim Installieren mit
+     * db_scripts/install.sql an.
      */
     public function init(): void
     {
-        self::createTable();
-        ApplicationService::createTable();
-
         $this->read();
 
         $this->config['Plugininformationen']['version'] = self::getVersion();
@@ -198,6 +194,7 @@ class ConfigTable
 
     /**
      * Legt die gemeinsame Konfigurationstabelle an, falls es sie noch nicht gibt.
+     * Nur für die Update-Schritte; bei einer neuen Installation legt db_scripts/install.sql sie an.
      */
     public static function createTable(): void
     {
