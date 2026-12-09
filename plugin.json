@@ -1,0 +1,21 @@
+{
+    "id": "declarationofmembership",
+    "name": "PLG_DECLARATION_OF_MEMBERSHIP_NAME",
+    "description": "PLG_DECLARATION_OF_MEMBERSHIP_NAME_DESC",
+    "version": "4.0.0-beta.1",
+    "author": "rmb, Fritze1974",
+    "url": "https://github.com/rmbinder/DeclarationOfMembership",
+    "icon": "bi-person-fill-add",
+    "menuParent": "extensions",
+    "requires": {
+        "admidio": ">=6.0 <7",
+        "php": ">=8.2"
+    },
+    "autoload": {
+        "AdmidioPlugin\\DeclarationOfMembership\\": "src/"
+    },
+    "preferences": {
+        "section": "extensions",
+        "sequence": 50
+    }
+}
