@@ -102,9 +102,6 @@ try {
     $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_applications', $headline);
     $page->addCssFile(Helper::asset('app.css'));
 
-    if (Helper::isUserAuthorizedForPreferences($pPreferences)) {
-        $page->addPageFunctionsMenuItem('menu_item_pdm_preferences', $gL10n->get('SYS_SETTINGS'), Helper::url('preferences.php'), 'bi-gear-fill');
-    }
     $page->addPageFunctionsMenuItem('menu_item_pdm_form', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME'), Helper::url('index.php'), Helper::ICON);
 
     $html = '';

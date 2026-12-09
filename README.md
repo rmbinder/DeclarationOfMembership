@@ -14,22 +14,22 @@ Version 4.0 requires Admidio 6.0 or newer and PHP 8.2 or newer. For Admidio 5 us
 ### Update from version 3.x
 
 Version 3.x was installed in the folder 'DeclarationOfMembership'. From version 4.0 on the folder and the
-plugin ID are written in lower case: 'declarationofmembership'. Admidio does not rename the old folder.
+plugin ID are written in lower case: 'declarationofmembership'.
 
 1. Make a backup of the database and of the folder adm_my_files.
-2. Update Admidio to version 6. The update moves the old plugin folder to plugins/DeclarationOfMembership.
-   Settings, menu item and registrations are kept.
-3. In the plugin manager the old plugin 'DeclarationOfMembership' is listed under 'Incompatible plugins'
-   because it has no plugin.json. Remove it with the trash icon ('Remove plugin'). The confirmation says
-   that all data of the plugin are deleted, but only the old files are removed: settings, menu item and
-   registrations are kept.
-4. Upload the zip file of version 4.0 (folder 'declarationofmembership'). The plugin is installed and
-   enabled.
+2. Update Admidio to version 6. Settings, menu item and registrations are kept.
+3. Upload the zip file of version 4.0 (folder 'declarationofmembership') in the plugin manager.
+   The plugin is installed and enabled.
+4. Depending on the system, the old folder 'DeclarationOfMembership' is renamed to 'declarationofmembership'
+   or it stays in place. If the plugin manager still lists the old plugin 'DeclarationOfMembership'
+   (e.g. under 'Incompatible plugins', because it has no plugin.json), remove it with the trash icon
+   ('Remove plugin'). The confirmation says that all data of the plugin are deleted, but only the old
+   files are removed: settings, menu item and registrations are kept.
 
 The settings of version 3.x are taken over, and the existing menu item now points to the new folder
 (position and visibility stay unchanged). The file system/install.php is no longer needed.
 
-If the old plugin is removed only after version 4.0 was uploaded, Admidio disables version 4.0
+If the old plugin is removed only after version 4.0 was uploaded, Admidio may disable version 4.0
 at the same time. Enable it again in the plugin manager; nothing else is lost.
 
 ### Application procedure (optional)
