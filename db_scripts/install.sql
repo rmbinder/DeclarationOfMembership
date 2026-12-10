@@ -35,3 +35,13 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_applications
 ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
+
+/* Obergrenze für Anträge: nur Prüfsummen der IP-Adressen und Zeitpunkte der letzten Stunde */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_rate_limit
+(
+    prl_hash                varchar(64)         NOT NULL,
+    prl_timestamp           timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;

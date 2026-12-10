@@ -149,4 +149,13 @@ final class UpdateStepsCode
     {
         ApplicationService::createTable();
     }
+
+    /**
+     * Ab 4.0.0-beta.3: legt die Tabelle für die Obergrenze der Anträge an, wenn eine frühere Version 4.0
+     * aktualisiert wird (eine neue Installation bekommt sie aus db_scripts/install.sql).
+     */
+    public static function updateStep40ObergrenzeTabelleAnlegen(): void
+    {
+        SpamProtection::createRateLimitTable();
+    }
 }

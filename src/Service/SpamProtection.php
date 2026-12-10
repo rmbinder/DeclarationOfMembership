@@ -326,7 +326,8 @@ class SpamProtection
     }
 
     /**
-     * Legt die Tabelle für die Obergrenze an (MySQL und PostgreSQL)
+     * Legt die Tabelle für die Obergrenze an, falls sie fehlt (MySQL und PostgreSQL). Bei einer neuen Installation
+     * kommt sie aus db_scripts/install.sql; diese Methode brauchen nur die Update-Schritte.
      */
     public static function createRateLimitTable(): void
     {
@@ -360,7 +361,6 @@ class SpamProtection
     {
         global $gDb, $gLogger;
 
-        self::createRateLimitTable();
         $table = self::getRateLimitTableName();
         $since = date('Y-m-d H:i:s', time() - 3600);
         $gDb->queryPrepared('DELETE FROM ' . $table . ' WHERE prl_timestamp < ?', array($since));
@@ -380,7 +380,6 @@ class SpamProtection
     {
         global $gDb;
 
-        self::createRateLimitTable();
         $gDb->queryPrepared(
             'INSERT INTO ' . self::getRateLimitTableName() . ' (prl_hash, prl_timestamp) VALUES (?, ?)',
             array($this->senderHash(), date('Y-m-d H:i:s'))
