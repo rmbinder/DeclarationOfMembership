@@ -31,6 +31,9 @@ final class Erweiterung
      */
     public const PANEL_ID = 'declaration_of_membership';
 
+    /**
+     * Nur statische Methoden für die Hooks: keine Instanzen
+     */
     private function __construct()
     {
     }
