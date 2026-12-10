@@ -138,4 +138,14 @@ final class UpdateStepsCode
             }
         }
     }
+
+    /**
+     * Legt die Tabelle für unbestätigte Anträge an, falls sie fehlt. Die Version 4.0.0-beta.1 hat sie erst
+     * beim ersten Antrag angelegt; ein Update von dort führt Schritt 10 nicht mehr aus. Eine vorhandene
+     * Tabelle bleibt mit ihren Daten unverändert.
+     */
+    public static function updateStep35AntragstabelleAnlegen(): void
+    {
+        ApplicationService::createTable();
+    }
 }
