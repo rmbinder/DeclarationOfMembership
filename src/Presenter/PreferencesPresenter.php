@@ -289,7 +289,7 @@ final class PreferencesPresenter
             $html .= '<p class="small mb-2"><a class="link-primary" href="#pdm_card_roles"><i class="bi bi-arrow-down-circle me-1" aria-hidden="true"></i>'
                 . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS') . '</a></p>';
         }
-        $html .= '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('applications.php')) . '">'
+        $html .= '<a class="btn btn-outline-primary" href="' . SecurityUtils::encodeHTML(Helper::url('applications.php')) . '">'
             . '<i class="bi bi-person-check me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS') . '</a>';
         $form->addCustomContent('application_status', '', $html);
 
@@ -321,7 +321,7 @@ final class PreferencesPresenter
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DESC'
         ));
 
-        $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('application_texts.php')) . '">'
+        $html = '<a class="btn btn-outline-primary" href="' . SecurityUtils::encodeHTML(Helper::url('application_texts.php')) . '">'
             . '<i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS') . '</a>';
         $form->addCustomContent('application_texts_link', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS'), $html, array(
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC',
@@ -435,7 +435,7 @@ final class PreferencesPresenter
                 'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS_DESC'
             ));
         if (Helper::isUserAuthorizedForDeletionLog($this->pPreferences)) {
-            $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('deletion_log.php')) . '">'
+            $html = '<a class="btn btn-outline-primary" href="' . SecurityUtils::encodeHTML(Helper::url('deletion_log.php')) . '">'
                 . '<i class="bi bi-journal-x me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG') . '</a>';
             $form->addCustomContent('deletion_log_link', '', $html, array('helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC'));
         }
@@ -457,7 +457,7 @@ final class PreferencesPresenter
             array('helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL_DESC')
         );
 
-        $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('autoreplymail.php')) . '">'
+        $html = '<a class="btn btn-outline-primary" href="' . SecurityUtils::encodeHTML(Helper::url('autoreplymail.php')) . '">'
             . '<i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION') . '</a>';
         $form->addCustomContent('autoreplymail_link', '', $html, array(
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC',
