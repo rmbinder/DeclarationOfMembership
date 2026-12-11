@@ -40,6 +40,43 @@ the applicant is saved as a contact without login in an applicant role. Optional
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
+### Approvers, paper applications and archive
+
+Logged-in users with access to the list of applications (approvers) land on the list of applications when they open
+the menu entry; visitors see the form. In the list approvers can:
+
+- enter a signed paper application (*Enter paper application*). It counts as confirmed right away: no confirmation
+  mail, no automatic reply mail. The date of signature and the approver who entered it are stored. Optionally the
+  scanned application can be uploaded as PDF, JPG or PNG (default up to 5 MB, never more than `upload_max_filesize`
+  and `post_max_size` of the server). The file type is checked by its content.
+- view the document (*View document*). Only approvers can open it; the file is delivered by a script that checks
+  the rights.
+- look at the tabs *Accepted* and *Refused* (archive).
+
+The deletion periods are set centrally under *Paper applications and deletion periods*: accepted applications
+3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
+(defaults; the club sets its own periods). An automatic clean-up deletes the archive entry and the document, never
+the contact. Each application gets an entry in the table adm_plugin_pdm_records (status, names, paper details,
+reference to the document; no form data).
+
+### Web server: protect the documents folder
+
+The uploaded documents are stored in `adm_my_files/declarationofmembership/documents/` with random names and no
+file extension. Under **Apache** the bundled `.htaccess` blocks direct access (`AllowOverride` must allow it).
+**nginx does not read `.htaccess`**: add a rule to the `server` block of your site, before the PHP `location`:
+
+```nginx
+location ^~ /adm_my_files/declarationofmembership/documents/ {
+    deny all;
+    return 404;
+}
+```
+
+Then check and reload the configuration: `nginx -t && systemctl reload nginx`. Test it by opening a stored file
+directly (`curl -I https://example.org/adm_my_files/declarationofmembership/documents/<file>`); the answer must be
+403 or 404. *View document* keeps working because PHP reads the file itself. With Docker or a reverse proxy the rule
+belongs to the server that delivers the files.
+
 ### Spam protection
 
 The form is protected by an invisible honeypot field, a minimum time for filling in the form and a limit of
@@ -53,10 +90,12 @@ By default the rights of the menu administration of Admidio apply. With the opti
 Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Options)
 the menu entry is shown to visitors who are not logged in, to administrators, to the roles with access to the settings
 or the list of applications and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
-then; the link to the form still works for everybody.
+then; the link to the form still works for everybody. New installations use this option by default; installations
+taken over from version 3.x keep their previous setting.
 
 ### Uninstallation
 
-Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
+Remove the plugin in the plugin manager. All settings of the plugin, unconfirmed applications, the archive of
+applications and all uploaded documents are deleted;
 registrations and members that were already saved are kept. The folder adm_my_files/declarationofmembership
 is deleted as well. To keep the data, disable the plugin instead of removing it.
