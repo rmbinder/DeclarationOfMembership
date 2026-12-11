@@ -96,7 +96,8 @@ final class PreferencesPresenter
 
         return $this->render('preferences.cards.plugin.declarationofmembership.tpl', array(
             'pdmCards' => $cards,
-            'pdmFormUrl' => Helper::url('index.php')
+            'pdmFormUrl' => Helper::url('index.php'),
+            'pdmRequiredFieldsUrl' => Helper::url('preferences.php', array('mode' => 'card'))
         ));
     }
 
