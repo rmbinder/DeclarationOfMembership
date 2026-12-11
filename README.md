@@ -32,11 +32,34 @@ The settings of version 3.x are taken over, and the existing menu item now point
 If the old plugin is removed only after version 4.0 was uploaded, Admidio may disable version 4.0
 at the same time. Enable it again in the plugin manager; nothing else is lost.
 
+### Settings
+
+Settings → Extensions → ONLINE - Declaration of Membership groups the cards by purpose:
+
+1. **Form and fields:** *Display fields*, *Mandatory fields and info texts*, *Form options* (kiosk mode, automatic
+   login name, spam protection) and *Auto-reply mail*.
+2. **Application procedure:** the card *Application procedure* (on/off, opt-in, refusing, login data, board
+   resolution, texts) and the organization for applications of visitors.
+3. **Roles and permissions:** all role selections in one card: role for applicants and role on acceptance, approvers
+   (list of applications), data protection (deletion log), access to the settings, and the visibility of the menu
+   entry. Approvers, data protection and settings can only be changed by administrators.
+4. **Paper applications, deletion periods and log.**
+
+The plugin does not create roles itself. Next to every role selection the links *Manage roles* (Groups & roles of
+Admidio) and *Create new role* are shown to users who may manage roles; after saving a new role Admidio returns to the
+settings, where the role can be selected. Settings not saved before are lost. The role for applicants needs these
+switches under Groups & roles → Edit role:
+
+- *Default role assignment on registration*: off (Admidio needs it on at least one other role, e.g. the member role)
+- no rights ticked under *Permissions*
+- *View role memberships* and *View profiles of role members*: *Nobody* or *Leaders*, so applicants cannot see each other
+- no members added by hand; the plugin assigns the applicants
+
 ### Application procedure (optional)
 
 Without the application procedure every declaration is saved as a registration of Admidio, as before.
-With the application procedure (Settings > Extensions > ONLINE - Declaration of Membership > Application procedure)
-the applicant is saved as a contact without login in an applicant role. Optionally the applicant has to confirm
+With the application procedure (Settings > Extensions > ONLINE - Declaration of Membership > Application procedure;
+select the roles first under *Roles and permissions*) the applicant is saved as a contact without login in an applicant role. Optionally the applicant has to confirm
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
@@ -57,7 +80,7 @@ With the option *Admission by board resolution* (card *Application procedure*, o
 resolution is asked for when an application (online or on paper) is accepted. It is preset to today, can be changed,
 must not be in the future and is shown in the tab *Accepted*. When the option is off, nothing of it is shown.
 
-The deletion periods are set centrally under *Paper applications and deletion periods*: accepted applications
+The deletion periods are set centrally under *Paper applications, deletion periods and log*: accepted applications
 3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
 (defaults; the club sets its own periods). An automatic clean-up deletes the archive entry and the document, never
 the contact. Each application gets an entry in the table adm_plugin_pdm_records (status, names, paper details,
@@ -74,13 +97,13 @@ unconfirmed application, refusing with *Delete refused applicants*). An entry ho
 the application, status, month of receipt and decision, reason, period, paper application yes/no, document deleted
 yes/no and the trigger (manual, daily, list of applications, maintenance job). It holds **no names, e-mail addresses
 or other form data** of the applicants and no name of the user who deleted. Entries are deleted after their own
-period (*Keep deletion log*, default 3 years, card *Paper applications and deletion periods*).
+period (*Keep deletion log*, default 3 years, card *Paper applications, deletion periods and log*).
 
 The log is opened with the link in that card or with *Deletion log* in the list of applications, and can be exported
 as CSV (UTF-8, separator `;`, opens in Excel and LibreOffice).
 
 For data protection officers without administrator rights select their role under *Data protection (deletion log)*
-in the card *Permissions* (Settings → Extensions → ONLINE - Declaration of Membership). Members of these roles see the menu
+in the card *Roles and permissions* (Settings → Extensions → ONLINE - Declaration of Membership). Members of these roles see the menu
 entry when logged in and land directly on the deletion log. They may only read and export the log: the list of
 applications, the archive, the documents, paper applications and the settings stay closed to them, which is checked
 on the server for every page. Administrators always have access.
@@ -126,7 +149,7 @@ of Admidio is used. The ALTCHA libraries are bundled under libs/altcha-php and a
 ### Menu item
 
 By default the rights of the menu administration of Admidio apply. With the option *Show menu entry to:
-Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Options)
+Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Roles and permissions)
 the menu entry is shown to visitors who are not logged in, to administrators, to the roles with access to the settings
 or the list of applications, to the data protection roles (deletion log) and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
 then; the link to the form still works for everybody. New installations use this option by default; installations
