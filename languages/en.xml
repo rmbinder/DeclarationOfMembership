@@ -36,7 +36,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Use own application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the applicant role. In the list of applications the applicant can be accepted (change to the member role) or refused. The settings of the Admidio registration are not needed for this.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Role for applicants</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">New applicants are assigned to this role. It is best to create a separate role for this (e.g. "Applicants") without any further rights.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">New applicants are assigned to this role. The list of applications shows all members of this role as open applications. Therefore create a separate, empty role (e.g. "Applicants") without any further rights, and do not select the role of the members.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Role on acceptance</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC">The applicant gets this role when accepted. The membership starts on the day of acceptance.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN">Confirmation by email (double opt-in)</string>
@@ -211,4 +211,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED">Deletion period refused applications (months)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED_DESC">Months after the refusal or after an unconfirmed application was deleted. Default: 3.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING_DOCUMENTS">#VAR1# documents of paper applications are stored. They will be deleted on removal.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT">The role "#VAR1#" is the default role for new registrations in Admidio and therefore a role for members. Select a separate, empty role for applicants (e.g. "Applicants").</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_MEMBERS">The role for applicants "#VAR1#" contains #VAR2# contacts that have login data or are already members of the member role. They would appear as open applications and would be deleted when refused. Select a separate, empty role for applicants (e.g. "Applicants").</string>
 </resources>

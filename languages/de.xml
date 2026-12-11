@@ -36,7 +36,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Eigenes Antragsverfahren verwenden</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">Bei Aktivierung wird ein Antrag nicht mehr als Registrierung von Admidio gespeichert. Der Antragsteller wird vom Plugin als Kontakt ohne Login angelegt und landet in der Antragsteller-Rolle. In der Antragsliste kann er aufgenommen (Wechsel in die Mitgliedsrolle) oder abgelehnt werden. Die Einstellungen der Admidio-Registrierung werden dafür nicht benötigt.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Rolle für Antragsteller</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">In dieser Rolle landen neue Antragsteller. Lege dafür am besten eine eigene Rolle an (z.B. "Antragsteller"), die keine weiteren Rechte hat.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">In dieser Rolle landen neue Antragsteller. Die Antragsliste zeigt alle Mitglieder dieser Rolle als offene Anträge. Lege deshalb eine eigene, leere Rolle an (z. B. „Antragsteller“), die keine weiteren Rechte hat, und wähle nicht die Rolle der Mitglieder.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Rolle bei Aufnahme</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC">Diese Rolle erhält ein Antragsteller, wenn er aufgenommen wird. Die Mitgliedschaft beginnt am Tag der Aufnahme.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN">Bestätigung per E-Mail (Double-Opt-in)</string>
@@ -211,4 +211,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED">Löschfrist abgelehnte Anträge (Monate)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED_DESC">Monate nach der Ablehnung oder dem Löschen eines unbestätigten Antrags. Vorgabe: 3.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING_DOCUMENTS">Es sind #VAR1# Dokumente von Papieranträgen gespeichert. Sie werden beim Entfernen gelöscht.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT">Die Rolle „#VAR1#“ ist in Admidio die Standardrolle für neue Registrierungen und damit eine Rolle für Mitglieder. Wähle für Antragsteller eine eigene, leere Rolle (z. B. „Antragsteller“).</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_MEMBERS">Die Rolle für Antragsteller „#VAR1#“ enthält #VAR2# Kontakte, die Anmeldedaten haben oder schon Mitglied der Mitgliederrolle sind. Sie würden sonst als offene Anträge erscheinen und beim Ablehnen gelöscht werden. Wähle für Antragsteller eine eigene, leere Rolle (z. B. „Antragsteller“).</string>
 </resources>

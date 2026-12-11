@@ -166,6 +166,8 @@ class ApplicationService
             $errors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
         }
 
+        $errors = array_merge($errors, $this->getApplicantRoleErrors());
+
         if ($this->isOptinEnabled()) {
             $emailId = (int) $gProfileFields->getProperty('EMAIL', 'usf_id');
             // Pflichtfeld über die Plugin-Einstellung oder über "Erforderliche Eingabe" des Admidio-Profilfelds
@@ -177,6 +179,55 @@ class ApplicationService
         }
 
         return $errors;
+    }
+
+    /**
+     * Prüft, ob die Antragsteller-Rolle eine eigene Rolle nur für Antragsteller ist. Die Antragsliste zeigt alle
+     * Mitglieder dieser Rolle als offene Anträge; ist es eine Mitgliederrolle (z. B. die Standardrolle für
+     * Registrierungen), erscheinen alle Mitglieder als Antragsteller und ein „Ablehnen“ könnte sie löschen.
+     * Fehler: die Rolle ist die Standardrolle für Registrierungen, oder sie enthält Kontakte, die Anmeldedaten haben
+     * (Antragsteller haben nie welche) oder auch Mitglied der Mitgliederrolle sind.
+     *
+     * @return array<int,string>
+     * @throws Exception
+     */
+    public function getApplicantRoleErrors(): array
+    {
+        global $gL10n, $gDb;
+
+        $roleId = (int) ($this->pPreferences->config['application']['applicant_role'] ?? 0);
+        $memberRoleId = (int) ($this->pPreferences->config['application']['member_role'] ?? 0);
+        if ($roleId <= 0) {
+            return array();
+        }
+        $role = new Role($gDb, $roleId);
+        if ((int) $role->getValue('rol_id') === 0) {
+            return array();
+        }
+        $roleName = (string) $role->getValue('rol_name');
+
+        if ($role->getValue('rol_default_registration')) {
+            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT', array($roleName)));
+        }
+
+        $sql = 'SELECT COUNT(DISTINCT mem.mem_usr_id)
+                  FROM ' . TBL_MEMBERS . ' AS mem
+            INNER JOIN ' . TBL_USERS . ' AS usr ON usr.usr_id = mem.mem_usr_id
+                 WHERE mem.mem_rol_id = ?
+                   AND mem.mem_begin <= ?
+                   AND mem.mem_end >= ?
+                   AND usr.usr_valid = true
+                   AND ((usr.usr_login_name IS NOT NULL AND usr.usr_login_name <> \'\')
+                        OR EXISTS (SELECT 1 FROM ' . TBL_MEMBERS . ' AS mm
+                                    WHERE mm.mem_usr_id = mem.mem_usr_id
+                                      AND mm.mem_rol_id = ?
+                                      AND mm.mem_begin <= ?
+                                      AND mm.mem_end >= ?))';
+        $count = (int) $gDb->queryPrepared($sql, array($roleId, DATE_NOW, DATE_NOW, $memberRoleId, DATE_NOW, DATE_NOW))->fetchColumn();
+        if ($count > 0) {
+            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_MEMBERS', array($roleName, (string) $count)));
+        }
+        return array();
     }
 
     /**
