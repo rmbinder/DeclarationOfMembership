@@ -13,7 +13,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE">Ein weiteres Mitglied eingeben</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE_DESC">Die Beitrittserklärung nicht beenden, sondern die Daten eines weiteren Mitglieds eingeben</string>   
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS">Anzeigefelder</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Hier können die in der Beitrittserklärung angezeigten Profilfelder definiert werden. Zusätzlich besteht die Möglichkeit einen Einleitungs- und einen Schlusstext für das gesamte Formular zu definieren. Weitere Infotexte können im Menüpunkt "Pflichtfelder und Infotexte" definiert werden.</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Hier werden die Profilfelder festgelegt, die in der Beitrittserklärung abgefragt werden. Zusätzlich können ein Einleitungstext und ein Schlusstext für das gesamte Formular hinterlegt werden. Einleitung und Abschluss je Kategorie sowie Infotexte je Feld werden unter „Pflichtfelder und Infotexte“ festgelegt.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT">Beenden</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT_DESC">Die Beitrittserklärung beenden</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT">Infotext</string>    
@@ -27,11 +27,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_INFORMATION">Plugininformationen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_NAME">Name des Plugins</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_VERSION">Version</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT">Schlusstext</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">Folgende Parameter sind bei allen Einleitungs- und Schlusstexten möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT">Einleitungstext</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Pflichtfelder und Infotexte</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Hier können die angezeigten Profilfelder als Pflichtfelder markiert werden. Diese Felder müssen in der Beitrittserklärung befüllt sein. Zusätzlich besteht die Möglichkeit Informationstexte zu definieren. Ein Infotext ersetzt unter dem Feld die Beschreibung des Profilfelds; ohne Infotext erscheint die Beschreibung.</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Hier können die angezeigten Profilfelder als Pflichtfelder markiert werden. Diese Felder müssen in der Beitrittserklärung befüllt sein. Je Kategorie können eine Einleitung und ein Abschluss hinterlegt werden, die direkt über bzw. unter den Feldern dieser Kategorie stehen. Ein Infotext ersetzt unter dem Feld die Beschreibung des Profilfelds; ohne Infotext erscheint die Beschreibung.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SAVED">Ihre Daten wurden gespeichert.\n\nNach der Bearbeitung und Übernahme werden Sie per E-Mail benachrichtigt.\n\nWählen Sie aus:</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Wechsel zur "Automatische Antwortmail" Konfiguration.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Hier können Betreff und Inhalt der Antwortmail angelegt und bearbeitet werden.</string>     
@@ -168,4 +165,10 @@
     <string name="PMB_ORIG_MANDATEID">Ursprüngliche Mandatsreferenz</string>
     <string name="PMB_PAID">Bezahlt</string>
     <string name="PMB_SEQUENCETYPE">Sequenztyp</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_PRETEXT">Einleitungstext des Formulars</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_POSTTEXT">Schlusstext des Formulars</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_TEXT_DESC">Erscheint einmal ganz oben (Einleitungstext) bzw. ganz unten (Schlusstext) im gesamten Formular.\n\nFolgende Parameter sind möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Einleitung der Kategorie</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Abschluss der Kategorie</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Erscheint nur in dieser Kategorie, direkt über (Einleitung) bzw. unter (Abschluss) ihren Feldern.\n\nFolgende Parameter sind möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
 </resources>

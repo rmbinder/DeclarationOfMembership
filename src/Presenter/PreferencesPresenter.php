@@ -148,8 +148,8 @@ final class PreferencesPresenter
         $config = $this->pPreferences->config;
         $form = $this->newForm('displayedfields', 'DisplayedFields');
 
-        $form->addMultilineTextInput('main_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), (string) ($config['main_texts']['main_pretext'] ?? ''), 4, array(
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC'
+        $form->addMultilineTextInput('main_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FORM_PRETEXT'), (string) ($config['main_texts']['main_pretext'] ?? ''), 4, array(
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_FORM_TEXT_DESC'
         ));
         $form->addCheckbox('usr_login_name', $gL10n->get('SYS_USERNAME'), (bool) $config['usr_login_name']['displayed'], array(
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NAME_DESC'
@@ -173,8 +173,8 @@ final class PreferencesPresenter
             $categories[$catId]['fields'][] = 'usf_' . $usfId;
         }
 
-        $form->addMultilineTextInput('main_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), (string) ($config['main_texts']['main_posttext'] ?? ''), 4, array(
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC'
+        $form->addMultilineTextInput('main_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_FORM_POSTTEXT'), (string) ($config['main_texts']['main_posttext'] ?? ''), 4, array(
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_FORM_TEXT_DESC'
         ));
         $form->addSubmitButton('adm_button_save_pdm_displayedfields', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 
@@ -208,8 +208,12 @@ final class PreferencesPresenter
                     'login' => false,
                     'fields' => array()
                 );
-                $form->addMultilineTextInput('cat_' . $catId . '_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT'), (string) ($config['cat_texts'][$catId . '_pretext'] ?? ''), 2);
-                $form->addMultilineTextInput('cat_' . $catId . '_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT'), (string) ($config['cat_texts'][$catId . '_posttext'] ?? ''), 2);
+                $form->addMultilineTextInput('cat_' . $catId . '_pretext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT'), (string) ($config['cat_texts'][$catId . '_pretext'] ?? ''), 2, array(
+                    'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC'
+                ));
+                $form->addMultilineTextInput('cat_' . $catId . '_posttext', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT'), (string) ($config['cat_texts'][$catId . '_posttext'] ?? ''), 2, array(
+                    'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC'
+                ));
 
                 if ($field->getValue('cat_name_intern') === 'BASIC_DATA' && $config['usr_login_name']['displayed']) {
                     $categories[$catId]['login'] = true;

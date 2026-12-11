@@ -13,7 +13,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE">Enter another member</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CONTINUE_DESC">Do not finish the declaration of membership, but enter the data of another member</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS">Display fields</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Here, the profile fields displayed in the declaration of membership can be defined. In addition, it is possible to define an introductory and a final text for the entire form. Further info texts can be defined in the menu item "Mandatory fields and info texts".</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC">Here you define the profile fields that the declaration of membership asks for. In addition, an introduction and a closing text for the whole form can be entered. An introduction and a closing text per category and info texts per field are set under "Mandatory fields and info texts".</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT">Close</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EXIT_DESC">The declaration of membership will be closed</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_FIELDTEXT">Info text</string>    
@@ -27,11 +27,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_INFORMATION">Plug-in information</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_NAME">Plug-in name</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_VERSION">Version</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_POSTTEXT">Final text</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRE_AND_POST_TEXT_DESC">The following parameters are possible for all introductory and final texts:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\New line: §§</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PRETEXT">Introduction text</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Mandatory fields and info texts</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Here the displayed profile fields can be marked as mandatory fields. These fields must be filled in the declaration of membership. In addition, it is possible to define information texts. An info text replaces the description of the profile field below the field; without an info text, the description is shown.</string>    
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Here the displayed profile fields can be marked as mandatory fields. These fields must be filled in the declaration of membership. For each category an introduction and a closing text can be entered, shown directly above or below the fields of this category. An info text replaces the description of the profile field below the field; without an info text, the description is shown.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SAVED">Your data has been saved.\n\nAfter processing and takeover, you will be notified by e-mail.\n\nChoose:</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Switch to the "Automatic reply email" configuration.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Here you can create and edit the subject and content of the reply email.</string>     
@@ -168,4 +165,10 @@
     <string name="PMB_ORIG_MANDATEID">Original mandate reference</string>
     <string name="PMB_PAID">Paid</string>
     <string name="PMB_SEQUENCETYPE">Sequence type</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_PRETEXT">Introduction of the form</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_POSTTEXT">Closing text of the form</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_TEXT_DESC">Shown once at the very top (introduction) or at the very bottom (closing text) of the whole form.\n\nThe following parameters are possible:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Introduction of the category</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Closing text of the category</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Shown only in this category, directly above (introduction) or below (closing text) its fields.\n\nThe following parameters are possible:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
 </resources>
