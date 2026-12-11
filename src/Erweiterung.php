@@ -16,6 +16,7 @@ use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginPanel;
 use AdmidioPlugin\DeclarationOfMembership\Presenter\PreferencesPresenter;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -50,7 +51,8 @@ final class Erweiterung
     }
 
     /**
-     * Löscht einmal am Tag die nicht bestätigten Anträge, deren Frist abgelaufen ist. Sonst geschähe das nur,
+     * Löscht einmal am Tag die nicht bestätigten Anträge, deren Frist abgelaufen ist, sowie Einträge und Dokumente
+     * im Verlauf, deren Löschfrist abgelaufen ist. Sonst geschähe das nur,
      * wenn jemand die Antragsliste oder einen Bestätigungslink aufruft, und die Daten blieben unbegrenzt liegen.
      * Läuft bei jedem Seitenaufruf an, prüft aber nur das Datum einer Markierungsdatei; Fehler stören die Seite nicht.
      * @param mixed $geladen Von Admidio übergebene Liste der geladenen Plugins (nicht verwendet).
@@ -69,6 +71,8 @@ final class Erweiterung
             }
             @touch($markierung);
             (new ApplicationService(Helper::config()))->deleteExpiredApplications();
+            // Einträge und Dokumente, deren Löschfrist abgelaufen ist (alle Organisationen)
+            RecordService::cleanup();
         } catch (\Throwable $e) {
             if (isset($GLOBALS['gLogger'])) {
                 $GLOBALS['gLogger']->warning('DeclarationOfMembership: expired applications could not be deleted: ' . $e->getMessage());
@@ -146,6 +150,13 @@ final class Erweiterung
 
         if ($plugin->id === Helper::PLUGIN_ID) {
             $warnungen[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING');
+            try {
+                $dokumente = RecordService::countDocuments();
+                if ($dokumente > 0) {
+                    $warnungen[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING_DOCUMENTS', array((string) $dokumente));
+                }
+            } catch (\Throwable) {
+            }
         }
         return $warnungen;
     }

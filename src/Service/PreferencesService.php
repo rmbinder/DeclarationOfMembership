@@ -26,7 +26,7 @@ if (!defined('ADMIDIO_PATH')) {
 final class PreferencesService
 {
     /** Die Formulare der Einstellungen */
-    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Access');
+    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Records', 'Access');
 
     /**
      * Speichert die Eingaben eines Formulars der Einstellungen.
@@ -73,6 +73,13 @@ final class PreferencesService
                 }
                 $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
                 $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
+                break;
+
+            case 'Records':
+                $phpLimitMb = max(1, (int) floor(RecordService::phpUploadLimitBytes() / 1024 / 1024));
+                $pPreferences->config['records']['max_upload_mb'] = (string) min($phpLimitMb, max(1, (int) ($formData['max_upload_mb'] ?? RecordService::DEFAULT_MAX_UPLOAD_MB)));
+                $pPreferences->config['records']['accepted_years'] = (string) min(30, max(0, (int) ($formData['accepted_years'] ?? RecordService::DEFAULT_ACCEPTED_YEARS)));
+                $pPreferences->config['records']['refused_months'] = (string) min(120, max(0, (int) ($formData['refused_months'] ?? RecordService::DEFAULT_REFUSED_MONTHS)));
                 break;
 
             case 'AutoreplyMail':

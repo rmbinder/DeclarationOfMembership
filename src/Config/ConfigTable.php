@@ -120,10 +120,19 @@ class ConfigTable
         $config['options']['captcha'] = 'altcha';
         // geheimer Schlüssel für ALTCHA (wird automatisch erzeugt)
         $config['options']['altcha_secret'] = '';
-        // Menüeintrag: 0 = Rechte aus der Menüverwaltung von Admidio, 1 = Besucher ohne Anmeldung und berechtigte Rollen
-        $config['options']['menu_visibility'] = 0;
+        // Menüeintrag: 0 = Rechte aus der Menüverwaltung von Admidio, 1 = Besucher ohne Anmeldung und berechtigte Rollen.
+        // Neue Installationen: 1 (angemeldete Mitglieder ohne Berechtigung sehen den Eintrag nicht). Fehlt der Wert in
+        // einer bestehenden Konfiguration (z. B. Übernahme von 3.x), setzt read() 0, damit sich dort nichts ändert.
+        $config['options']['menu_visibility'] = 1;
         // weitere Rollen, die den Menüeintrag bei menu_visibility = 1 sehen
         $config['options']['menu_roles'] = array();
+
+        // Papieranträge und Löschfristen (siehe RecordService)
+        $config['records'] = array(
+            'max_upload_mb' => '5',
+            'accepted_years' => '3',
+            'refused_months' => '3'
+        );
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
         $config['application'] = array(
@@ -299,17 +308,24 @@ class ConfigTable
             array(self::SHORTCUT . '__%', $GLOBALS['gCurrentOrgId'])
         );
 
+        $existing = false;
         while ($row = $statement->fetch()) {
             $array = explode('__', (string) $row['plp_name']);
             if (count($array) < 3) {
                 continue;
             }
+            $existing = true;
             $value = (string) $row['plp_value'];
             if (str_starts_with($value, '((') && str_ends_with($value, '))')) {
                 $this->config[$array[1]][$array[2]] = explode(self::DBTOKEN, substr($value, 2, -2));
             } else {
                 $this->config[$array[1]][$array[2]] = $value;
             }
+        }
+
+        // bestehende Konfiguration ohne Einstellung zur Sichtbarkeit des Menüeintrags: bisheriges Verhalten beibehalten
+        if ($existing && !isset($this->config['options']['menu_visibility'])) {
+            $this->config['options']['menu_visibility'] = 0;
         }
 
         // fehlende Werte (z. B. vor dem ersten Speichern) mit den Standardwerten auffüllen

@@ -13,6 +13,7 @@
  * Parameters:
  *
  * mode      : list               - (Default) Liste anzeigen
+ * tab       : open (Default), accepted, refused - Reiter der Liste (offene, angenommene, abgelehnte/gelöschte Anträge)
  *             accept             - Antragsteller aufnehmen (POST)
  *             refuse             - Antrag ablehnen (POST)
  *             delete_unconfirmed - unbestätigten Antrag löschen (POST)
@@ -31,6 +32,7 @@ use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -39,6 +41,11 @@ try {
     $getMode = admFuncVariableIsValid($_GET, 'mode', 'string', array(
         'defaultValue' => 'list',
         'validValues' => array('list', 'accept', 'refuse', 'delete_unconfirmed')
+    ));
+
+    $getTab = admFuncVariableIsValid($_GET, 'tab', 'string', array(
+        'defaultValue' => 'open',
+        'validValues' => array('open', 'accepted', 'refused')
     ));
 
     $pPreferences = Helper::config();
@@ -105,6 +112,8 @@ try {
     if ($applicationService->isEnabled()) {
         $applicationService->deleteExpiredApplications();
     }
+    // Einträge und Dokumente mit abgelaufener Löschfrist entfernen
+    RecordService::cleanup();
 
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS');
     $gNavigation->addUrl(CURRENT_URL, $headline);
@@ -112,16 +121,47 @@ try {
     $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_applications', $headline);
     $page->addCssFile(Helper::asset('app.css'));
 
-    $page->addPageFunctionsMenuItem('menu_item_pdm_form', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME'), Helper::url('index.php'), Helper::ICON);
+    $isReady = $applicationService->isEnabled() && count($applicationService->getConfigurationErrors()) === 0;
+    if ($isReady) {
+        $page->addPageFunctionsMenuItem('menu_item_pdm_paper', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW'), Helper::url('index.php', array('mode' => 'paper')), 'bi-file-earmark-plus');
+    }
+    $page->addPageFunctionsMenuItem('menu_item_pdm_form', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ONLINE_FORM'), Helper::url('index.php', array('mode' => 'form')), Helper::ICON);
     $page->addTemplateFolder(Helper::templateDir());
 
-    $isReady = $applicationService->isEnabled() && count($applicationService->getConfigurationErrors()) === 0;
     $applicants = array();
     $unconfirmed = array();
     $showUnconfirmed = false;
     $days = (int) $pPreferences->config['application']['optin_days'];
 
+    $records = array();
+    $recordCounts = RecordService::countByStatus();
+    $acceptedYears = (int) ($pPreferences->config['records']['accepted_years'] ?? RecordService::DEFAULT_ACCEPTED_YEARS);
+    $refusedMonths = (int) ($pPreferences->config['records']['refused_months'] ?? RecordService::DEFAULT_REFUSED_MONTHS);
+
+    if ($isReady && $getTab !== 'open') {
+        // Archiv: angenommene bzw. abgelehnte/gelöschte Anträge aus dem Verlauf
+        $statuses = $getTab === 'accepted' ? array(RecordService::STATUS_ACCEPTED) : array(RecordService::STATUS_REFUSED, RecordService::STATUS_DELETED);
+        $memberRoleId = (int) $pPreferences->config['application']['member_role'];
+        foreach (RecordService::getByStatus($statuses) as $row) {
+            $deletion = RecordService::deletionDate($row, $acceptedYears, $refusedMonths, $memberRoleId);
+            $records[] = array(
+                'name' => trim($row['pdr_last_name'] . ', ' . $row['pdr_first_name'], ', '),
+                'profileUrl' => $row['usr_uuid'] !== null && $getTab === 'accepted'
+                    ? SecurityUtils::encodeUrl(ADMIDIO_URL . FOLDER_MODULES . '/profile/profile.php', array('user_uuid' => $row['usr_uuid'])) : '',
+                'received' => pdmFormatDate($row['pdr_received']),
+                'paper' => pdmIsTrue($row['pdr_paper']),
+                'signed' => pdmFormatDate($row['pdr_signed_date']),
+                'enteredBy' => trim($row['entered_first_name'] . ' ' . $row['entered_last_name']),
+                'decided' => pdmFormatDate($row['pdr_decided']),
+                'status' => (string) $row['pdr_status'],
+                'deletion' => $deletion !== null ? pdmFormatDate($deletion) : '',
+                'documentUrl' => $row['pdr_file'] !== null ? Helper::url('document.php', array('record_uuid' => $row['pdr_uuid'])) : ''
+            );
+        }
+    }
+
     if ($isReady) {
+        $openRecords = RecordService::getOpenByUser();
         // offene Anträge; lange offene Anträge kennzeichnen: personenbezogene Daten sollen nicht unbegrenzt liegen bleiben
         $longOpenSince = date('Y-m-d', strtotime('-90 days'));
         foreach ($applicationService->getApplicants() as $applicant) {
@@ -133,6 +173,10 @@ try {
                 'profileUrl' => SecurityUtils::encodeUrl(ADMIDIO_URL . FOLDER_MODULES . '/profile/profile.php', array('user_uuid' => $applicant['usr_uuid'])),
                 'date' => pdmFormatDate($applicant['mem_begin']),
                 'longOpen' => (string) $applicant['mem_begin'] < $longOpenSince,
+                'paper' => isset($openRecords[(int) $applicant['usr_id']]) && pdmIsTrue($openRecords[(int) $applicant['usr_id']]['pdr_paper']),
+                'signed' => isset($openRecords[(int) $applicant['usr_id']]) ? pdmFormatDate($openRecords[(int) $applicant['usr_id']]['pdr_signed_date']) : '',
+                'documentUrl' => isset($openRecords[(int) $applicant['usr_id']]) && $openRecords[(int) $applicant['usr_id']]['pdr_file'] !== null
+                    ? Helper::url('document.php', array('record_uuid' => $openRecords[(int) $applicant['usr_id']]['pdr_uuid'])) : '',
                 'acceptConfirm' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT_CONFIRM', array($fullName)),
                 'refuseConfirm' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_REFUSE_CONFIRM', array($fullName))
             );
@@ -154,6 +198,16 @@ try {
         }
     }
 
+    $page->assignSmartyVariable('pdmTab', $getTab);
+    $page->assignSmartyVariable('pdmTabs', array(
+        'open' => array('url' => Helper::url('applications.php'), 'label' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TAB_OPEN'), 'icon' => 'bi-person-check', 'count' => count($applicants)),
+        'accepted' => array('url' => Helper::url('applications.php', array('tab' => 'accepted')), 'label' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TAB_ACCEPTED'), 'icon' => 'bi-archive', 'count' => $recordCounts[RecordService::STATUS_ACCEPTED]),
+        'refused' => array('url' => Helper::url('applications.php', array('tab' => 'refused')), 'label' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TAB_REFUSED'), 'icon' => 'bi-x-circle', 'count' => $recordCounts[RecordService::STATUS_REFUSED] + $recordCounts[RecordService::STATUS_DELETED])
+    ));
+    $page->assignSmartyVariable('pdmRecords', $records);
+    $page->assignSmartyVariable('pdmRetentionDesc', $getTab === 'accepted'
+        ? $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ARCHIVE_ACCEPTED_DESC', array((string) $acceptedYears))
+        : $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ARCHIVE_REFUSED_DESC', array((string) $refusedMonths)));
     $page->assignSmartyVariable('pdmEnabled', $applicationService->isEnabled());
     $page->assignSmartyVariable('pdmConfigurationErrors', $applicationService->isEnabled() ? $applicationService->getConfigurationErrors() : array());
     $page->assignSmartyVariable('pdmReady', $isReady);
@@ -219,4 +273,12 @@ function pdmFormatDate($value, bool $withTime = false): string
     }
     $date = new \DateTime((string) $value);
     return $date->format($gSettingsManager->getString('system_date') . ($withTime ? ' ' . $gSettingsManager->getString('system_time') : ''));
+}
+
+/**
+ * Wert einer Spalte vom Typ boolean (MySQL: 0/1, PostgreSQL: true/false bzw. t/f)
+ */
+function pdmIsTrue($value): bool
+{
+    return $value === true || $value === 1 || $value === '1' || $value === 't' || $value === 'true';
 }

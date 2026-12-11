@@ -45,3 +45,28 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_rate_limit
 ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
+
+/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten), ab 4.0.0-beta.13 */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
+(
+    pdr_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
+    pdr_uuid                varchar(36)         NOT NULL,
+    pdr_org_id              integer unsigned    NOT NULL,
+    pdr_usr_id              integer unsigned    NULL        DEFAULT NULL,
+    pdr_first_name          varchar(255)        NULL        DEFAULT NULL,
+    pdr_last_name           varchar(255)        NULL        DEFAULT NULL,
+    pdr_status              varchar(20)         NOT NULL    DEFAULT 'open',
+    pdr_paper               boolean             NOT NULL    DEFAULT false,
+    pdr_signed_date         date                NULL        DEFAULT NULL,
+    pdr_entered_usr_id      integer unsigned    NULL        DEFAULT NULL,
+    pdr_received            timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP,
+    pdr_decided             timestamp           NULL        DEFAULT NULL,
+    pdr_decided_usr_id      integer unsigned    NULL        DEFAULT NULL,
+    pdr_file                varchar(64)         NULL        DEFAULT NULL,
+    pdr_file_type           varchar(50)         NULL        DEFAULT NULL,
+    pdr_file_size           integer unsigned    NULL        DEFAULT NULL,
+    PRIMARY KEY (pdr_id)
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;

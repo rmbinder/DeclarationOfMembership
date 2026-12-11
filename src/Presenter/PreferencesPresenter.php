@@ -25,6 +25,7 @@ use Admidio\UI\Presenter\PagePresenter;
 use AdmidioPlugin\DeclarationOfMembership\Config\ConfigTable;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 if (!defined('ADMIDIO_PATH')) {
     exit('This page may not be called directly!');
@@ -82,7 +83,9 @@ final class PreferencesPresenter
                 'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC',
                 'descParams' => array($gCurrentOrganization->getValue('org_longname')), 'html' => $this->createOptionsForm()),
             array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
-                'desc' => '', 'html' => $this->createAutoReplyMailForm())
+                'desc' => '', 'html' => $this->createAutoReplyMailForm()),
+            array('id' => 'records', 'icon' => 'bi-archive', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS',
+                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS_DESC', 'html' => $this->createRecordsForm())
         );
         if ($gCurrentUser->isAdministrator()) {
             $cards[] = array('id' => 'access', 'icon' => 'bi-key', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS',
@@ -395,6 +398,49 @@ final class PreferencesPresenter
         $form->addSubmitButton('adm_button_save_pdm_options', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 
         return $this->renderForm($form, 'preferences.options.plugin.declarationofmembership.tpl');
+    }
+
+    /**
+     * Papieranträge und Löschfristen (zentral für alle Anträge der Organisation)
+     */
+    public function createRecordsForm(): string
+    {
+        global $gL10n;
+
+        $config = $this->pPreferences->config['records'] ?? array();
+        $phpLimitMb = max(1, (int) floor(RecordService::phpUploadLimitBytes() / 1024 / 1024));
+        $form = $this->newForm('records', 'Records');
+
+        $form->addInput('max_upload_mb', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB'),
+            (string) min($phpLimitMb, max(1, (int) ($config['max_upload_mb'] ?? RecordService::DEFAULT_MAX_UPLOAD_MB))), array(
+                'type' => 'number',
+                'minNumber' => 1,
+                'maxNumber' => $phpLimitMb,
+                'step' => 1,
+                'property' => FormPresenter::FIELD_REQUIRED,
+                'helpTextId' => array('PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB_DESC', array((string) $phpLimitMb))
+            ));
+        $form->addInput('accepted_years', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_ACCEPTED'),
+            (string) (int) ($config['accepted_years'] ?? RecordService::DEFAULT_ACCEPTED_YEARS), array(
+                'type' => 'number',
+                'minNumber' => 0,
+                'maxNumber' => 30,
+                'step' => 1,
+                'property' => FormPresenter::FIELD_REQUIRED,
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_ACCEPTED_DESC'
+            ));
+        $form->addInput('refused_months', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED'),
+            (string) (int) ($config['refused_months'] ?? RecordService::DEFAULT_REFUSED_MONTHS), array(
+                'type' => 'number',
+                'minNumber' => 0,
+                'maxNumber' => 120,
+                'step' => 1,
+                'property' => FormPresenter::FIELD_REQUIRED,
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED_DESC'
+            ));
+        $form->addSubmitButton('adm_button_save_pdm_records', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
+
+        return $this->renderForm($form, 'preferences.records.plugin.declarationofmembership.tpl');
     }
 
     /**

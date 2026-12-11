@@ -109,7 +109,7 @@ class ApplicationService
             $sql = 'SELECT pda_usr_id FROM ' . self::getTableName();
             $statement = $gDb->queryPrepared($sql);
             while ($usrId = $statement->fetchColumn()) {
-                self::deleteUnconfirmedUser((int) $usrId);
+                self::deleteUnconfirmedUser((int) $usrId, false);
             }
 
             $gDb->queryPrepared('DROP TABLE ' . self::getTableName());
@@ -225,9 +225,11 @@ class ApplicationService
                 '#confirmation_days#' => (string) (int) $this->pPreferences->config['application']['optin_days']
             ))) {
                 // ohne Mail kein Bestätigungslink: Antrag wieder entfernen, damit ein neuer Versuch möglich ist
-                self::deleteUnconfirmedUser((int) $user->getValue('usr_id'));
+                self::deleteUnconfirmedUser((int) $user->getValue('usr_id'), false);
                 throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL'));
             }
+
+            RecordService::create($user);
 
             return true;
         }
@@ -236,11 +238,43 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
+        RecordService::create($user);
         $gDb->endTransaction();
 
         $this->notifyAuthorizedRoles($user);
 
         return false;
+    }
+
+    /**
+     * Erfasst einen unterschriebenen Papierantrag (nur berechtigte Genehmiger). Der Antrag gilt sofort als
+     * bestätigt: keine Bestätigungsmail, keine automatische Antwortmail, keine Benachrichtigung der Genehmiger.
+     *
+     * @param User $user Der neue Antragsteller
+     * @param string $signedDate Datum der Unterschrift (Y-m-d)
+     * @param array{name:string,type:string,size:int}|null $file abgelegtes Dokument (siehe RecordService::storeUpload())
+     * @throws Exception
+     */
+    public function createPaperApplication(User $user, string $signedDate, ?array $file): void
+    {
+        global $gDb, $gL10n;
+
+        if (!self::isUserAuthorizedForApplications($this->pPreferences)) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+        if (count($this->getConfigurationErrors()) > 0) {
+            throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_NOT_CONFIGURED'));
+        }
+
+        $user->setValue('usr_login_name', '');
+        $user->saveChangesWithoutRights();
+
+        $gDb->startTransaction();
+        $user->setValue('usr_valid', 1);
+        $user->save();
+        $this->activateApplicant($user);
+        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file));
+        $gDb->endTransaction();
     }
 
     /**
@@ -369,6 +403,8 @@ class ApplicationService
 
         $this->removeFromApplicantRole($usrId);
 
+        RecordService::decide($usrId, RecordService::STATUS_ACCEPTED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+
         $gDb->endTransaction();
 
         $this->sendMailToUser('accept', $user);
@@ -409,6 +445,9 @@ class ApplicationService
         if ($sendMail) {
             $this->sendMailToUser('refuse', $user);
         }
+
+        // Verlauf: Eintrag und Dokument bleiben bis zum Ablauf der Löschfrist für abgelehnte Anträge
+        RecordService::decide((int) $user->getValue('usr_id'), RecordService::STATUS_REFUSED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
 
         if (!empty($this->pPreferences->config['application']['delete_refused'])) {
             $user->delete();
@@ -603,10 +642,12 @@ class ApplicationService
      * Zur Sicherheit wird nur ein ungültiger Benutzer gelöscht.
      *
      * @param int $usrId
+     * @param bool $record im Verlauf als gelöscht vermerken (nicht beim Entfernen des Plugins oder wenn der Antrag
+     *                     wegen einer nicht gesendeten Bestätigungsmail gar nicht zustande kam)
      * @return void
      * @throws Exception
      */
-    private static function deleteUnconfirmedUser(int $usrId): void
+    private static function deleteUnconfirmedUser(int $usrId, bool $record = true): void
     {
         global $gDb, $gProfileFields;
 
@@ -614,7 +655,13 @@ class ApplicationService
 
         $user = new User($gDb, $gProfileFields, $usrId);
         if ((int) $user->getValue('usr_id') > 0 && !$user->getValue('usr_valid')) {
+            if ($record) {
+                RecordService::decide($usrId, RecordService::STATUS_DELETED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+            }
             $user->delete();
+        } elseif ($record) {
+            // ohne Kontakt nur einen offenen Eintrag schließen
+            RecordService::decide($usrId, RecordService::STATUS_DELETED);
         }
     }
 
