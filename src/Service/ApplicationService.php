@@ -207,7 +207,12 @@ class ApplicationService
         $roleName = (string) $role->getValue('rol_name');
 
         if ($role->getValue('rol_default_registration')) {
-            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT', array($roleName)));
+            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT', array(
+                $roleName,
+                $gL10n->get('SYS_GROUPS_ROLES'),
+                $gL10n->get('SYS_EDIT_ROLE'),
+                $gL10n->get('SYS_DEFAULT_ASSIGNMENT_REGISTRATION')
+            )));
         }
 
         $sql = 'SELECT COUNT(DISTINCT mem.mem_usr_id)
