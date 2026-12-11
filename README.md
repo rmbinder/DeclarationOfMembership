@@ -53,6 +53,10 @@ the menu entry; visitors see the form. In the list approvers can:
   the rights.
 - look at the tabs *Accepted* and *Refused* (archive).
 
+With the option *Admission by board resolution* (card *Application procedure*, off by default) the date of the board
+resolution is asked for when an application (online or on paper) is accepted. It is preset to today, can be changed,
+must not be in the future and is shown in the tab *Accepted*. When the option is off, nothing of it is shown.
+
 The deletion periods are set centrally under *Paper applications and deletion periods*: accepted applications
 3 years after the membership in the member role ended, refused or deleted applications 3 months after the decision
 (defaults; the club sets its own periods). An automatic clean-up deletes the archive entry and the document, never
