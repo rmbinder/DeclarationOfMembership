@@ -67,7 +67,7 @@ final class PreferencesPresenter
      */
     public function createCards(): string
     {
-        global $gL10n, $gCurrentUser;
+        global $gL10n, $gCurrentUser, $gCurrentOrganization;
 
         $cards = array(
             array('id' => 'displayed_fields', 'icon' => 'bi-ui-checks', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS',
@@ -76,8 +76,11 @@ final class PreferencesPresenter
                 'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC', 'html' => $this->createRequiredFieldsForm()),
             array('id' => 'application', 'icon' => 'bi-person-check', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE',
                 'desc' => '', 'html' => $this->createApplicationForm()),
+            array('id' => 'organization', 'icon' => 'bi-building', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG',
+                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC', 'html' => $this->createOrganizationForm()),
             array('id' => 'options', 'icon' => 'bi-gear', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS',
-                'desc' => '', 'html' => $this->createOptionsForm()),
+                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC',
+                'descParams' => array($gCurrentOrganization->getValue('org_longname')), 'html' => $this->createOptionsForm()),
             array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
                 'desc' => '', 'html' => $this->createAutoReplyMailForm())
         );
@@ -90,7 +93,7 @@ final class PreferencesPresenter
 
         foreach ($cards as &$card) {
             $card['title'] = $gL10n->get($card['title']);
-            $card['desc'] = $card['desc'] !== '' ? $gL10n->get($card['desc']) : '';
+            $card['desc'] = $card['desc'] !== '' ? $gL10n->get($card['desc'], $card['descParams'] ?? array()) : '';
         }
         unset($card);
 
@@ -320,7 +323,28 @@ final class PreferencesPresenter
     }
 
     /**
-     * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots, Sichtbarkeit des Menüeintrags
+     * Organisation, für die Besucher ihre Anträge stellen (gilt für alle Organisationen)
+     */
+    public function createOrganizationForm(): string
+    {
+        global $gL10n, $gDb;
+
+        $form = $this->newForm('organization', 'Organization');
+        $form->addSelectBoxFromSql('org_id', $gL10n->get('SYS_ORGANIZATION'), $gDb,
+            'SELECT org_id, org_longname FROM ' . TBL_ORGANIZATIONS . ' ORDER BY org_longname ASC, org_shortname ASC',
+            array(
+                'defaultValue' => (int) $this->pPreferences->config['registration_org']['org_id'],
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC',
+                'showContextDependentFirstEntry' => false
+            )
+        );
+        $form->addSubmitButton('adm_button_save_pdm_organization', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
+
+        return $this->renderForm($form, 'preferences.organization.plugin.declarationofmembership.tpl');
+    }
+
+    /**
+     * Optionen der aktuellen Organisation: Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots, Sichtbarkeit des Menüeintrags
      */
     public function createOptionsForm(): string
     {
@@ -328,15 +352,6 @@ final class PreferencesPresenter
 
         $config = $this->pPreferences->config;
         $form = $this->newForm('options', 'Options');
-
-        $form->addSelectBoxFromSql('org_id', $gL10n->get('SYS_ORGANIZATION'), $gDb,
-            'SELECT org_id, org_longname FROM ' . TBL_ORGANIZATIONS . ' ORDER BY org_longname ASC, org_shortname ASC',
-            array(
-                'defaultValue' => (int) $config['registration_org']['org_id'],
-                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC',
-                'showContextDependentFirstEntry' => false
-            )
-        );
 
         $yesNo = array(0 => $gL10n->get('SYS_NO'), 1 => $gL10n->get('SYS_YES'));
         $form->addRadioButton('kiosk_mode', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_KIOSK_MODE'), $yesNo, array(

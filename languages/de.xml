@@ -171,4 +171,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Einleitung der Kategorie</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Abschluss der Kategorie</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Erscheint nur in dieser Kategorie, direkt über (Einleitung) bzw. unter (Abschluss) ihren Feldern.\n\nFolgende Parameter sind möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organisation für Anträge von Besuchern (gilt für alle Organisationen)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">Diese Einstellung gilt für alle Organisationen gemeinsam. Besucher, die nicht angemeldet sind, stellen ihren Antrag immer bei der hier gewählten Organisation.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC">Diese Einstellungen gelten nur für die Organisation #VAR1_BOLD#.</string>
 </resources>

@@ -171,4 +171,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Introduction of the category</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Closing text of the category</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Shown only in this category, directly above (introduction) or below (closing text) its fields.\n\nThe following parameters are possible:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organization for applications of visitors (applies to all organizations)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">This setting is shared by all organizations. Visitors who are not logged in always submit their application to the organization selected here.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC">These settings only apply to the organization #VAR1_BOLD#.</string>
 </resources>

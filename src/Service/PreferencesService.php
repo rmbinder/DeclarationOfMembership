@@ -26,7 +26,7 @@ if (!defined('ADMIDIO_PATH')) {
 final class PreferencesService
 {
     /** Die Formulare der Einstellungen */
-    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Options', 'AutoreplyMail', 'Access');
+    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Access');
 
     /**
      * Speichert die Eingaben eines Formulars der Einstellungen.
@@ -51,12 +51,19 @@ final class PreferencesService
         $pPreferences = Helper::config();
 
         switch ($panel) {
-            case 'Options':
+            case 'Organization':
+                // gilt für alle Organisationen: wird in die Einstellungen jeder Organisation geschrieben
                 $orgId = (int) ($formData['org_id'] ?? 0);
                 $orgExists = (int) $gDb->queryPrepared('SELECT COUNT(*) FROM ' . TBL_ORGANIZATIONS . ' WHERE org_id = ?', array($orgId))->fetchColumn() > 0;
-                if ($orgExists) {
-                    $pPreferences->config['registration_org']['org_id'] = $orgId;
+                if (!$orgExists) {
+                    throw new Exception('SYS_INVALID_PAGE_VIEW');
                 }
+                $pPreferences->config['registration_org']['org_id'] = $orgId;
+                $pPreferences->save();
+                $pPreferences->updateOrgId();
+                return $gL10n->get('SYS_SAVE_DATA');
+
+            case 'Options':
                 $pPreferences->config['options']['kiosk_mode'] = (int) ($formData['kiosk_mode'] ?? 0) === 1 ? 1 : 0;
                 if (isset($formData['auto_login_name'])) {
                     $pPreferences->config['options']['auto_login_name'] = (int) $formData['auto_login_name'] === 1 ? 1 : 0;
@@ -66,11 +73,7 @@ final class PreferencesService
                 }
                 $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
                 $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
-                $pPreferences->save();
-                if ($orgExists) {
-                    $pPreferences->updateOrgId();
-                }
-                return $gL10n->get('SYS_SAVE_DATA');
+                break;
 
             case 'AutoreplyMail':
                 $pPreferences->config['emailnotification']['access_to_module'] = (int) ($formData['autoreplymail_active'] ?? 0) === 1 ? 1 : 0;
