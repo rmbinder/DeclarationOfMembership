@@ -15,7 +15,8 @@
  * mode : list  - (Default) Übersicht aller Texte
  *        edit  - einen Text bearbeiten
  *        save  - einen Text speichern (POST, Antwort als JSON)
- *        reset - einen Text auf den Standardtext zurücksetzen (POST)
+ *        reset - einen Text auf den Standardtext zurücksetzen (POST mit dem CSRF-Token des Formularobjekts
+ *                aus der Übersicht)
  * text : optin, notify, accept, refuse, saved_page, confirm_page
  ***********************************************************************************************
  */
@@ -88,27 +89,28 @@ try {
             $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_application_texts', $headline);
             $page->addCssFile(Helper::asset('app.css'));
 
-            $html = '<p>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO') . '</p>';
+            // ein Formularobjekt für das Zurücksetzen; alle Texte senden dessen CSRF-Token
+            $resetForm = new FormPresenter('adm_pdm_text_reset', 'application.texts.plugin.declarationofmembership.tpl', $urlPage);
+            $gCurrentSession->addFormObject($resetForm);
+
+            $textCards = array();
             foreach ($texts as $key => $definition) {
-                $custom = $isCustom($key);
-                $html .= '<section class="card admidio-field-group mb-4" aria-labelledby="pdm_text_' . $key . '">'
-                    . '<div class="card-header d-flex flex-wrap align-items-center gap-2"><h2 class="h6 mb-0" id="pdm_text_' . $key . '">' . $gL10n->get($definition[0]) . '</h2>'
-                    . '<span class="badge ' . ($custom ? 'text-bg-primary">' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_CUSTOM') : 'text-bg-secondary">' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_DEFAULT')) . '</span></div>'
-                    . '<div class="card-body"><p class="text-body-secondary small">' . $gL10n->get($definition[0] . '_DESC') . '</p>';
-                if ($definition[1]) {
-                    $html .= '<p><strong>' . $gL10n->get('SYS_SUBJECT') . ':</strong> ' . SecurityUtils::encodeHTML($applicationService->getText($key . '_subject')) . '</p>';
-                }
-                $html .= '<div class="pdm-text-preview border rounded p-2 mb-3">' . $currentText($definition[1] ? $key . '_body' : $key) . '</div>'
-                    . '<div class="d-flex flex-wrap gap-2">'
-                    . '<a class="btn btn-primary" href="' . SecurityUtils::encodeUrl($urlPage, array('mode' => 'edit', 'text' => $key)) . '"><i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('SYS_EDIT') . '</a>';
-                if ($custom) {
-                    $html .= '<form class="pdm-text-reset" method="post" action="' . SecurityUtils::encodeUrl($urlPage, array('mode' => 'reset', 'text' => $key)) . '">'
-                        . '<input type="hidden" name="adm_csrf_token" value="' . $gCurrentSession->getCsrfToken() . '">'
-                        . '<button type="submit" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_RESET') . '</button></form>';
-                }
-                $html .= '</div></div></section>';
+                $textCards[] = array(
+                    'key' => $key,
+                    'title' => $gL10n->get($definition[0]),
+                    'desc' => $gL10n->get($definition[0] . '_DESC'),
+                    'custom' => $isCustom($key),
+                    'subject' => $definition[1] ? $applicationService->getText($key . '_subject') : null,
+                    // der Text ist beim Speichern bereinigtes HTML
+                    'preview' => $currentText($definition[1] ? $key . '_body' : $key),
+                    'editUrl' => SecurityUtils::encodeUrl($urlPage, array('mode' => 'edit', 'text' => $key)),
+                    'resetUrl' => SecurityUtils::encodeUrl($urlPage, array('mode' => 'reset', 'text' => $key))
+                );
             }
-            $page->addHtml($html);
+            $page->addTemplateFolder(Helper::templateDir());
+            $page->assignSmartyVariable('pdmTextCards', $textCards);
+            $page->assignSmartyVariable('pdmResetToken', $resetForm->getCsrfToken());
+            $page->addHtmlByTemplate('application.texts.plugin.declarationofmembership.tpl');
             $page->addJavascript('
                 $("form.pdm-text-reset").on("submit", function (event) {
                     if (!window.confirm(' . json_encode($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_TEXT_RESET_CONFIRM'), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ')) {
@@ -167,7 +169,12 @@ try {
             break;
 
         case 'reset':
-            SecurityUtils::validateCsrfToken((string) ($_POST['adm_csrf_token'] ?? ''));
+            // das Formularobjekt aus der Übersicht prüft CSRF-Token und gesendete Felder
+            $resetForm = $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
+            if ($resetForm->getId() !== 'adm_pdm_text_reset') {
+                throw new Exception('SYS_INVALID_PAGE_VIEW');
+            }
+            $resetForm->validate($_POST);
 
             if ($texts[$getText][1]) {
                 $pPreferences->config['application_texts'][$getText . '_subject'] = '';

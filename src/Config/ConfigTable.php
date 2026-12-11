@@ -53,6 +53,9 @@ class ConfigTable
     /** @var array<string,array<string,mixed>> */
     protected array $config_work = array();
 
+    /**
+     * Legt die Standardwerte fest; die Einstellungen liest erst read().
+     */
     public function __construct()
     {
         $this->table_name = self::getTableNameStatic();
@@ -357,11 +360,17 @@ class ConfigTable
         return false;
     }
 
+    /**
+     * Kürzel, mit dem die Einstellungen dieses Plugins in der Tabelle beginnen („PDM“)
+     */
     public function getShortcut(): string
     {
         return self::SHORTCUT;
     }
 
+    /**
+     * Name der Konfigurationstabelle mit Präfix
+     */
     public function getTableName(): string
     {
         return $this->table_name;

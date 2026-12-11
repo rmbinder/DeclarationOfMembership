@@ -39,6 +39,10 @@ final class PreferencesPresenter
 
     private ConfigTable $pPreferences;
 
+    /**
+     * @param PagePresenter $page Seite, in die die Formulare eingefügt werden (Einstellungen von Admidio
+     *                            oder modules/preferences.php)
+     */
     public function __construct(PagePresenter $page)
     {
         $this->page = $page;
@@ -122,6 +126,13 @@ final class PreferencesPresenter
         return $this->render($template, $variables);
     }
 
+    /**
+     * Gibt ein Template des Plugins mit den übergebenen Variablen aus
+     *
+     * @param string $template Name der Template-Datei im Ordner templates/
+     * @param array<string,mixed> $variables Smarty-Variablen
+     * @throws \Smarty\Exception
+     */
     private function render(string $template, array $variables = array()): string
     {
         return Helper::plugin()->renderTemplate($this->page, $template, $variables);

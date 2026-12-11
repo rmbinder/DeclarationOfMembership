@@ -35,6 +35,9 @@ final class Helper
     /** Bootstrap-Icon des Plugins (Menü, Navigation) */
     public const ICON = 'bi-person-fill-add';
 
+    /**
+     * Nur statische Hilfsfunktionen: keine Instanzen
+     */
     private function __construct()
     {
     }
