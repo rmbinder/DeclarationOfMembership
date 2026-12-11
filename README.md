@@ -1,4 +1,8 @@
-<img src="docs/images/banner-en-dark.webp" alt="DeclarationOfMembership: Admidio plugin for online membership applications (online application, review and approval, member integration)" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-en-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-en-light.webp">
+  <img src="docs/images/banner-en-light.webp" alt="DeclarationOfMembership: Admidio plugin for online membership applications (online application, review and approval, member integration)" width="100%">
+</picture>
 
 # Declaration of membership for Admidio (declarationofmembership)
 

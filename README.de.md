@@ -1,4 +1,8 @@
-<img src="docs/images/banner-en-dark.webp" alt="DeclarationOfMembership: Admidio-Plugin für Online-Mitgliedsanträge (Online-Antrag, Prüfung und Aufnahme, Übernahme als Mitglied)" width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-en-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/banner-en-light.webp">
+  <img src="docs/images/banner-en-light.webp" alt="DeclarationOfMembership: Admidio-Plugin für Online-Mitgliedsanträge (Online-Antrag, Prüfung und Aufnahme, Übernahme als Mitglied)" width="100%">
+</picture>
 
 # Beitrittserklärung für Admidio (declarationofmembership)
 
