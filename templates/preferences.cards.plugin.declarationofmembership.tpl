@@ -1,6 +1,9 @@
 {* Bereich unter Einstellungen → Erweiterungen und Seite modules/preferences.php: Karten nach Zweck gebündelt,
    eine Karte je Formular. Gruppen mit mehreren Karten erhalten eine Überschrift. *}
 <div class="pdm-preferences" data-required-fields-url="{$pdmRequiredFieldsUrl}">
+    <div class="alert alert-info d-flex align-items-start" role="note">
+        <i class="bi bi-building me-2 mt-1" aria-hidden="true"></i><div>{$pdmOrgNote}</div>
+    </div>
     {foreach $pdmGroups as $group}
         <section class="pdm-preferences-group mb-4" id="{$group.id}"{if $group.showHeading} aria-labelledby="{$group.id}_heading"{/if}>
             {if $group.showHeading}

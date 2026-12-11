@@ -81,8 +81,7 @@ final class PreferencesPresenter
                 array('id' => 'required_fields', 'icon' => 'bi-asterisk', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS',
                     'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC', 'html' => $this->createRequiredFieldsForm()),
                 array('id' => 'options', 'icon' => 'bi-gear', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS',
-                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC',
-                    'descParams' => array($gCurrentOrganization->getValue('org_longname')), 'html' => $this->createOptionsForm()),
+                    'desc' => '', 'html' => $this->createOptionsForm()),
                 array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
                     'desc' => '', 'html' => $this->createAutoReplyMailForm())
             )),
@@ -121,6 +120,8 @@ final class PreferencesPresenter
 
         return $this->render('preferences.cards.plugin.declarationofmembership.tpl', array(
             'pdmGroups' => $groups,
+            // alle Karten gelten für die aktuelle Organisation, nur die Organisation für Besucher für alle
+            'pdmOrgNote' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PREF_CURRENT_ORG_NOTE', array((string) $gCurrentOrganization->getValue('org_longname'))),
             'pdmFormUrl' => Helper::url('index.php'),
             'pdmRequiredFieldsUrl' => Helper::url('preferences.php', array('mode' => 'card'))
         ));

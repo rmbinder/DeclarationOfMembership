@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES">Access permission for preferences</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC">Here, in addition to the role "Administrator", you can authorize additional roles for access to the "Preferences" module.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL">Access to the "Auto-reply mail" module</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL_DESC">The module can be completely deactivated via this setting (default: deactivated).</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC">Members of these roles may open and change the settings of this plugin, not the other settings of Admidio. Approvers, data protection and this selection itself are changed by administrators only. Administrators always have access.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL">Send auto-reply mail</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL_DESC">Yes: after submitting the form the applicant automatically receives an email (with confirmation by email only after confirming). The applicant must enter an email address. Default: off.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME">Automatic login name</string> 
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME_DESC">If automatic login name is enabled, a random login name will be generated for each application. (Note: This function is only available if "Login name" is not enabled under Display fields.)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME_DESC">If enabled, every declaration gets a random login name. Only applies without the own application procedure (Admidio registration); in the application procedure applicants get no login name. Not available if "Login name" is shown under "Display fields".</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL">Auto-reply mail</string> 
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL_DESC">If the "Auto-reply mail" module is activated, the following e-mail will be sent to the new member for each incoming declaration of membership. The following variables are replaced: #user_first_name#, #user_last_name#, #organization_name# and #organization_shortname#.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL_INFO">For an "Auto-reply mail" both the sending address ("Sender email" or "Email Administrator") and the receiving address (email of the newly registered member) must be available.</string>
@@ -22,7 +22,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NAME">ONLINE - Declaration of Membership</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NAME_DESC">Online declaration of membership: applicants fill in the form and their data is stored in Admidio as a registration or an application.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS">Options</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC">The declaration of membership is carried out for this organization.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC">All applications of visitors who are not logged in go to this organization and use its settings (fields, application procedure, roles).</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_DATE">Status</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_INFORMATION">Plug-in information</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_NAME">Plug-in name</string>
@@ -30,29 +30,29 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Mandatory fields and info texts</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Here the displayed profile fields can be marked as mandatory fields. These fields must be filled in the declaration of membership. For each category an introduction and a closing text can be entered, shown directly above or below the fields of this category. An info text replaces the description of the profile field below the field; without an info text, the description is shown.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SAVED">Your data has been saved.\n\nAfter processing and takeover, you will be notified by e-mail.\n\nChoose:</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Switch to the "Automatic reply email" configuration.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Here you can create and edit the subject and content of the reply email.</string>     
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Edit auto-reply mail</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Subject and text of the auto-reply mail.</string>     
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE">Application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Use own application procedure</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the applicant role. In the list of applications the applicant can be accepted (change to the member role) or refused. The settings of the Admidio registration are not needed for this.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">If enabled, an application is no longer saved as an Admidio registration. The plugin creates the applicant as a contact without login and assigns the role for applicants. In the list of applications the applicant can be accepted (change to the role on acceptance) or refused. Select both roles under "Roles and permissions". The settings of the Admidio registration are not needed for this.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Role for applicants</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">New applicants are assigned to this role. The list of applications shows all members of this role as open applications. Therefore create a separate, empty role (e.g. "Applicants") without any further rights, and do not select the role of the members.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Role on acceptance</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC">The applicant gets this role when accepted. The membership starts on the day of acceptance.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN">Confirmation by email (double opt-in)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DESC">The applicant receives an email with a confirmation link. Only after clicking the link the application is assigned to the applicant role and the board is notified. For this the email field must be displayed and be a required field.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DESC">The applicant receives an email with a confirmation link. Only after clicking the link the application is assigned to the role for applicants and the approvers are notified. For this the email field must be displayed and be a required field.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS">Validity of the confirmation link (days)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS_DESC">Unconfirmed applications are deleted automatically after this number of days (checked once a day).</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS_DESC">Unconfirmed applications are deleted automatically after this number of days (checked once a day, when the list of applications is opened and by the maintenance job).</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED">Delete refused applicants</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_DESC">Yes: The refused applicant is deleted with all data. No: The applicant is only removed from the applicant role and remains as a former contact.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN">Send login data on acceptance</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Yes: On acceptance a login name (firstname.lastname) is created and the new member receives an email with login name and password. System notifications must be enabled and the accepting user needs the right "approve registrations" or must be an administrator. No: The new member does not get a login.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Yes: On acceptance a login name (firstname.lastname) is created and the new member receives an email with login name and password. System notifications must be enabled and the accepting user needs the right "Organize and assign registrations" or must be an administrator. No: The new member does not get a login.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS">Texts of the application procedure</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC">Subject and text of the emails (confirmation, notification, acceptance, refusal) and the texts after submitting and after confirming.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">The following placeholders can be used in all texts: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Additionally in the confirmation email: #confirmation_link#, #confirmation_days#. In the notification: #user_email#, #applications_link#. If a field is empty, the default text is used.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS">Edit texts</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS">List of applications (accept/refuse)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Members of these roles may accept or refuse applicants and are notified about new applications by email. Administrators always have access. If no role is selected, the roles with the right "approve registrations" are notified.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Members of these roles may accept or refuse applicants and are notified about new applications by email. Administrators always have access. If no role is selected, the roles with the right "Organize and assign registrations" are notified.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS">Applications</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_APPLICATIONS">Open applications</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_OPEN_APPLICATIONS">There are no open applications.</string>
@@ -170,9 +170,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Introduction of the category</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Closing text of the category</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Shown only in this category, directly above (introduction) or below (closing text) its fields.\n\nThe following parameters are possible:\n\nLink: ##URL (e.g. https://...)#Text##\n\nBoldface on: $$\nBoldface off: %%\n\nNew line: §§</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organization for applications of visitors (applies to all organizations)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">This setting is shared by all organizations. Visitors who are not logged in always submit their application to the organization selected here.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC">These settings only apply to the organization #VAR1_BOLD#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organization for applications of visitors</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">One setting for the whole installation. Visitors who are not logged in always submit their application to this organization, no matter in which organization they open the page. Logged-in members are not affected.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW">Enter paper application</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION">Paper application</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_DESC">For a signed application on paper. The application counts as confirmed right away: no confirmation mail and no automatic reply mail are sent. The logged-in user is stored as the person who entered it.</string>
@@ -256,4 +255,5 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MANAGE_ROLES">Manage roles</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE">Create new role</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">The role for applicants is a separate, empty role (e.g. "Applicants"). In #VAR1# → #VAR2#: turn off "#VAR3#" (Admidio needs this switch on at least one other role, e.g. "Member"), tick no rights under "#VAR4#", set "#VAR5#" and "#VAR6#" to "#VAR7#" or "#VAR8#" so applicants cannot see each other. Do not add members by hand; the plugin does that.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_CURRENT_ORG_NOTE">All settings on this page only apply to the organization #VAR1_BOLD#. Exception: "Organization for applications of visitors" applies to the whole installation.</string>
 </resources>

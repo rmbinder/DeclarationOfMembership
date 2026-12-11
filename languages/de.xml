@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES">Zugriffsberechtigung für Einstellungen</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC">Hier können, zusätzlich zur Rolle "Administrator", weitere Rollen für den Zugriff auf das Modul "Einstellungen" berechtigt werden.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL">Zugriff auf das Modul "Automatische Antwortmail"</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL_DESC">Das Modul kann über diese Einstellung komplett deaktiviert werden (Standard: Deaktiviert).</string> 
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC">Mitglieder dieser Rollen dürfen die Einstellungen dieses Plugins öffnen und ändern, nicht die übrigen Einstellungen von Admidio. Genehmiger, Datenschutz und diese Auswahl selbst ändern nur Administratoren. Administratoren haben immer Zugriff.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL">Automatische Antwortmail senden</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_TO_MODULE_AUTOREPLYMAIL_DESC">Ja: Nach dem Absenden des Formulars erhält der Antragsteller automatisch eine E-Mail (bei Bestätigung per E-Mail erst nach der Bestätigung). Dafür muss er eine E-Mail-Adresse angeben. Standard: aus.</string> 
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME">Automatischer Anmeldename</string> 
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME_DESC">Ist Automatischer Anmeldename aktiviert, wird zu jeder Beitrittserklärung ein zufälliger Anmeldename generiert. (Hinweis: Diese Funktion ist nur verfügbar, wenn unter Anzeigefelder "Anmeldename" nicht aktiviert ist.)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTO_LOGIN_NAME_DESC">Ist er eingeschaltet, erhält jede Beitrittserklärung einen zufälligen Anmeldenamen. Gilt nur ohne eigenes Antragsverfahren (Registrierung von Admidio); im Antragsverfahren erhalten Antragsteller keinen Anmeldenamen. Nicht verfügbar, wenn unter „Anzeigefelder“ der „Anmeldename“ angezeigt wird.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL">Automatische Antwortmail</string> 
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL_DESC">Wenn das Modul "Automatische Antwortmail" aktiviert ist, wird bei jeder eingegangenen Beitrittserklärung die nachfolgende E-Mail an das neue Mitglied versendet. Folgende Variablen werden dabei ersetzt: #user_first_name#, #user_last_name#, #organization_name# und #organization_shortname#.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL_INFO">Für eine "Automatische Antwortmail" müssen sowohl Sendeadresse ("Absender E-Mail" oder "Administrator E-Mail"), als auch Empfangsadresse (E-Mail des neu registrierten Mitglieds) vorhanden sein.</string>
@@ -22,7 +22,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NAME">ONLINE - Beitrittserklärung</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NAME_DESC">Online-Beitrittserklärung: Interessierte füllen das Formular aus, die Daten landen als Registrierung oder Antrag in Admidio.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS">Optionen</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC">Für diese Organisation wird die Beitrittserklärung durchgeführt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ORGANIZATION_DESC">Hier landen alle Anträge von Besuchern ohne Anmeldung, mit den Einstellungen dieser Organisation (Felder, Antragsverfahren, Rollen).</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_DATE">Stand</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_INFORMATION">Plugininformationen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PLUGIN_NAME">Name des Plugins</string>
@@ -30,29 +30,29 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS">Pflichtfelder und Infotexte</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC">Hier können die angezeigten Profilfelder als Pflichtfelder markiert werden. Diese Felder müssen in der Beitrittserklärung befüllt sein. Je Kategorie können eine Einleitung und ein Abschluss hinterlegt werden, die direkt über bzw. unter den Feldern dieser Kategorie stehen. Ein Infotext ersetzt unter dem Feld die Beschreibung des Profilfelds; ohne Infotext erscheint die Beschreibung.</string>    
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SAVED">Deine Daten wurden gespeichert.\n\nNach der Bearbeitung und Übernahme wirst du per E-Mail benachrichtigt.\n\nWähle aus:</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Wechsel zur "Automatische Antwortmail" Konfiguration.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Hier können Betreff und Inhalt der Antwortmail angelegt und bearbeitet werden.</string> 
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION">Antwortmail bearbeiten</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SWITCH_TO_AUTOREPLYMAIL_KONFIGURATION_DESC">Betreff und Text der automatischen Antwortmail.</string> 
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE">Antragsverfahren</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED">Eigenes Antragsverfahren verwenden</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">Bei Aktivierung wird ein Antrag nicht mehr als Registrierung von Admidio gespeichert. Der Antragsteller wird vom Plugin als Kontakt ohne Login angelegt und landet in der Antragsteller-Rolle. In der Antragsliste kann er aufgenommen (Wechsel in die Mitgliedsrolle) oder abgelehnt werden. Die Einstellungen der Admidio-Registrierung werden dafür nicht benötigt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_ENABLED_DESC">Bei Aktivierung wird ein Antrag nicht mehr als Registrierung von Admidio gespeichert. Der Antragsteller wird vom Plugin als Kontakt ohne Login angelegt und landet in der Rolle für Antragsteller. In der Antragsliste kann er aufgenommen (Wechsel in die Rolle bei Aufnahme) oder abgelehnt werden. Beide Rollen wählst du unter „Rollen und Berechtigungen“. Die Einstellungen der Admidio-Registrierung werden dafür nicht benötigt.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE">Rolle für Antragsteller</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC">In dieser Rolle landen neue Antragsteller. Die Antragsliste zeigt alle Mitglieder dieser Rolle als offene Anträge. Lege deshalb eine eigene, leere Rolle an (z. B. „Antragsteller“), die keine weiteren Rechte hat, und wähle nicht die Rolle der Mitglieder.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE">Rolle bei Aufnahme</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC">Diese Rolle erhält ein Antragsteller, wenn er aufgenommen wird. Die Mitgliedschaft beginnt am Tag der Aufnahme.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN">Bestätigung per E-Mail (Double-Opt-in)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DESC">Der Antragsteller erhält eine E-Mail mit einem Bestätigungslink. Erst nach dem Klick auf den Link landet der Antrag in der Antragsteller-Rolle und der Vorstand wird benachrichtigt. Das E-Mail-Feld muss dafür angezeigt werden und ein Pflichtfeld sein.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DESC">Der Antragsteller erhält eine E-Mail mit einem Bestätigungslink. Erst nach dem Klick auf den Link landet der Antrag in der Rolle für Antragsteller und die Genehmiger werden benachrichtigt. Das E-Mail-Feld muss dafür angezeigt werden und ein Pflichtfeld sein.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS">Gültigkeit des Bestätigungslinks (Tage)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS_DESC">Nicht bestätigte Anträge werden nach dieser Anzahl von Tagen automatisch gelöscht (Prüfung einmal am Tag).</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIN_DAYS_DESC">Nicht bestätigte Anträge werden nach dieser Anzahl von Tagen automatisch gelöscht (Prüfung einmal am Tag, beim Öffnen der Antragsliste und mit der Wartungsaufgabe).</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED">Abgelehnte Antragsteller löschen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_DESC">Ja: Der abgelehnte Antragsteller wird mit allen Daten gelöscht. Nein: Er wird nur aus der Antragsteller-Rolle entfernt und bleibt als ehemaliger Kontakt erhalten.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN">Bei Aufnahme Zugangsdaten senden</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Ja: Bei der Aufnahme wird ein Anmeldename (vorname.nachname) erzeugt und das neue Mitglied erhält eine E-Mail mit Anmeldename und Passwort. Dafür müssen Systembenachrichtigungen aktiviert sein und wer aufnimmt, braucht das Recht "Registrierungen verwalten" oder ist Administrator. Nein: Das neue Mitglied erhält keinen Login.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC">Ja: Bei der Aufnahme wird ein Anmeldename (vorname.nachname) erzeugt und das neue Mitglied erhält eine E-Mail mit Anmeldename und Passwort. Dafür müssen Systembenachrichtigungen aktiviert sein und wer aufnimmt, braucht das Recht „Registrierungen verwalten und zuordnen“ oder ist Administrator. Nein: Das neue Mitglied erhält keinen Login.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS">Texte des Antragsverfahrens</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_DESC">Betreff und Text der E-Mails (Bestätigung, Benachrichtigung, Aufnahme, Absage) sowie die Texte nach dem Absenden und nach der Bestätigung.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS_INFO">In allen Texten können folgende Platzhalter verwendet werden: #user_first_name#, #user_last_name#, #organization_name#, #organization_shortname#. Zusätzlich in der Bestätigungsmail: #confirmation_link#, #confirmation_days#. In der Benachrichtigung: #user_email#, #applications_link#. Ist ein Feld leer, wird der Standardtext verwendet.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS">Texte bearbeiten</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS">Antragsliste (Aufnehmen/Ablehnen)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Mitglieder dieser Rollen dürfen Antragsteller aufnehmen oder ablehnen und werden über neue Anträge per E-Mail benachrichtigt. Administratoren haben immer Zugriff. Ist keine Rolle ausgewählt, werden die Rollen mit dem Recht "Registrierungen verwalten" benachrichtigt.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC">Mitglieder dieser Rollen dürfen Antragsteller aufnehmen oder ablehnen und werden über neue Anträge per E-Mail benachrichtigt. Administratoren haben immer Zugriff. Ist keine Rolle ausgewählt, werden die Rollen mit dem Recht „Registrierungen verwalten und zuordnen“ benachrichtigt.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS">Anträge</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_APPLICATIONS">Offene Anträge</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_OPEN_APPLICATIONS">Es liegen keine offenen Anträge vor.</string>
@@ -170,9 +170,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_PRETEXT">Einleitung der Kategorie</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_POSTTEXT">Abschluss der Kategorie</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CATEGORY_TEXT_DESC">Erscheint nur in dieser Kategorie, direkt über (Einleitung) bzw. unter (Abschluss) ihren Feldern.\n\nFolgende Parameter sind möglich:\n\nLink: ##URL (z.B. https://...)#Text##\n\nFettschrift an: $$\nFettschrift aus: %%\n\nZeilenumbruch: §§</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organisation für Anträge von Besuchern (gilt für alle Organisationen)</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">Diese Einstellung gilt für alle Organisationen gemeinsam. Besucher, die nicht angemeldet sind, stellen ihren Antrag immer bei der hier gewählten Organisation.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC">Diese Einstellungen gelten nur für die Organisation #VAR1_BOLD#.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG">Organisation für Anträge von Besuchern</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC">Eine Einstellung für die ganze Installation. Besucher ohne Anmeldung stellen ihren Antrag immer bei dieser Organisation, egal in welcher Organisation sie die Seite öffnen. Angemeldete Mitglieder sind nicht betroffen.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW">Papierantrag erfassen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION">Papierantrag</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_DESC">Für einen unterschriebenen Antrag auf Papier. Der Antrag gilt sofort als bestätigt: Es wird keine Bestätigungsmail und keine automatische Antwortmail gesendet. Als Erfasser wird der angemeldete Benutzer gespeichert.</string>
@@ -256,4 +255,5 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MANAGE_ROLES">Rollen verwalten</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE">Neue Rolle anlegen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">Die Rolle für Antragsteller ist eine eigene, leere Rolle (z. B. „Antragsteller“). In #VAR1# → #VAR2#: „#VAR3#“ ausschalten (Admidio verlangt diesen Schalter bei mindestens einer anderen Rolle, z. B. „Mitglied“), unter „#VAR4#“ keine Rechte anhaken, „#VAR5#“ und „#VAR6#“ auf „#VAR7#“ oder „#VAR8#“ stellen, damit Antragsteller sich nicht gegenseitig sehen. Keine Mitglieder von Hand eintragen; das macht das Plugin.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_CURRENT_ORG_NOTE">Alle Einstellungen auf dieser Seite gelten nur für die Organisation #VAR1_BOLD#. Ausnahme: „Organisation für Anträge von Besuchern“ gilt für die ganze Installation.</string>
 </resources>
