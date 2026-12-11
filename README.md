@@ -63,6 +63,41 @@ The deletion periods are set centrally under *Paper applications and deletion pe
 the contact. Each application gets an entry in the table adm_plugin_pdm_records (status, names, paper details,
 reference to the document; no form data).
 
+The clean-up runs once a day with the first page call, whenever the list of applications is opened and, if set up,
+with the maintenance jobs of Admidio (see below). Expired unconfirmed applications are deleted at the same time.
+
+### Deletion log and data protection role
+
+Every deletion of application data is written to the deletion log (table adm_plugin_pdm_deletion_log): automatic
+deletions after the deletion period, expired confirmation links, deleted contacts and manual deletions (deleting an
+unconfirmed application, refusing with *Delete refused applicants*). An entry holds the time, the running number of
+the application, status, month of receipt and decision, reason, period, paper application yes/no, document deleted
+yes/no and the trigger (manual, daily, list of applications, maintenance job). It holds **no names, e-mail addresses
+or other form data** of the applicants and no name of the user who deleted. Entries are deleted after their own
+period (*Keep deletion log*, default 3 years, card *Paper applications and deletion periods*).
+
+The log is opened with the link in that card or with *Deletion log* in the list of applications, and can be exported
+as CSV (UTF-8, separator `;`, opens in Excel and LibreOffice).
+
+For data protection officers without administrator rights select their role under *Data protection (deletion log)*
+in the card *Permissions* (Settings → Extensions → ONLINE - Declaration of Membership). Members of these roles see the menu
+entry when logged in and land directly on the deletion log. They may only read and export the log: the list of
+applications, the archive, the documents, paper applications and the settings stay closed to them, which is checked
+on the server for every page. Administrators always have access.
+
+### Maintenance job (cron)
+
+The plugin registers the job `declarationofmembership:cleanup` for the maintenance jobs of Admidio 6. It runs the
+clean-up described above independent of visitors. Set up a cron job on the server, for example hourly:
+
+```
+0 * * * * cd /path/to/admidio && php admidio --as=<admin login> maintenance:run
+```
+
+`maintenance:run` works per organization; with several organizations add one line per organization with
+`--organization=<shortname>`. To run only this job use `--job=declarationofmembership:cleanup`. Without a cron job
+the clean-up keeps running with the daily page call and when the list of applications is opened.
+
 ### Web server: protect the documents folder
 
 The uploaded documents are stored in `adm_my_files/declarationofmembership/documents/` with random names and no
@@ -93,13 +128,13 @@ of Admidio is used. The ALTCHA libraries are bundled under libs/altcha-php and a
 By default the rights of the menu administration of Admidio apply. With the option *Show menu entry to:
 Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Options)
 the menu entry is shown to visitors who are not logged in, to administrators, to the roles with access to the settings
-or the list of applications and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
+or the list of applications, to the data protection roles (deletion log) and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
 then; the link to the form still works for everybody. New installations use this option by default; installations
 taken over from version 3.x keep their previous setting.
 
 ### Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin, unconfirmed applications, the archive of
-applications and all uploaded documents are deleted;
+applications, the deletion log and all uploaded documents are deleted;
 registrations and members that were already saved are kept. The folder adm_my_files/declarationofmembership
 is deleted as well. To keep the data, disable the plugin instead of removing it.
