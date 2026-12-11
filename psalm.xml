@@ -11,6 +11,8 @@
         <directory name="." />
             <ignoreFiles allowMissingFiles="true">
                 <directory name="vendor" />
+                <!-- Mitgelieferte Fremdbibliothek (ALTCHA, MIT-Lizenz), wird unverändert übernommen -->
+                <directory name="libs" />
             </ignoreFiles>
     </projectFiles>
 
