@@ -99,6 +99,7 @@ final class RecordService
                 pdr_received        timestamp                   NOT NULL    DEFAULT CURRENT_TIMESTAMP,
                 pdr_decided         timestamp                   NULL        DEFAULT NULL,
                 pdr_decided_usr_id  integer         unsigned    NULL        DEFAULT NULL,
+                pdr_resolution_date date                        NULL        DEFAULT NULL,
                 pdr_file            varchar(64)                 NULL        DEFAULT NULL,
                 pdr_file_type       varchar(50)                 NULL        DEFAULT NULL,
                 pdr_file_size       integer         unsigned    NULL        DEFAULT NULL,
@@ -108,12 +109,40 @@ final class RecordService
                 COLLATE = utf8mb4_unicode_ci');
     }
 
+    /** @var bool|null Ergebnis von isAvailable() für diesen Seitenaufruf */
+    private static ?bool $available = null;
+
     /**
-     * Ist die Tabelle vorhanden? (vor dem Update-Schritt 50 noch nicht)
+     * Ist die Tabelle vorhanden? (vor dem Update-Schritt 50 noch nicht). Fehlt in einer Tabelle aus einer
+     * früheren Testversion die Spalte für das Beschlussdatum, wird sie ergänzt.
      */
     public static function isAvailable(): bool
     {
-        return ConfigTable::tableExists(self::getTableName());
+        if (self::$available === null) {
+            self::$available = ConfigTable::tableExists(self::getTableName());
+            if (self::$available) {
+                self::addResolutionColumn();
+            }
+        }
+        return self::$available;
+    }
+
+    /**
+     * Ergänzt die Spalte pdr_resolution_date (Datum des Vorstandsbeschlusses), falls sie fehlt.
+     * Vorhandene Einträge bleiben unverändert.
+     *
+     * @throws Exception
+     */
+    public static function addResolutionColumn(): void
+    {
+        global $gDb;
+
+        if (!ConfigTable::tableExists(self::getTableName())) {
+            return;
+        }
+        if (!in_array('pdr_resolution_date', $gDb->getTableColumns(self::getTableName()), true)) {
+            $gDb->queryPrepared('ALTER TABLE ' . self::getTableName() . ' ADD pdr_resolution_date date NULL DEFAULT NULL');
+        }
     }
 
     /**
@@ -176,7 +205,7 @@ final class RecordService
      *
      * @throws Exception
      */
-    public static function decide(int $usrId, string $status, ?string $firstName = null, ?string $lastName = null): void
+    public static function decide(int $usrId, string $status, ?string $firstName = null, ?string $lastName = null, ?string $resolutionDate = null): void
     {
         global $gDb, $gCurrentOrgId, $gCurrentUserId;
 
@@ -187,17 +216,17 @@ final class RecordService
         $decidedBy = (int) ($gCurrentUserId ?? 0) > 0 ? (int) $gCurrentUserId : null;
         $updated = $gDb->queryPrepared(
             'UPDATE ' . self::getTableName() . '
-                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?
+                SET pdr_status = ?, pdr_decided = ?, pdr_decided_usr_id = ?, pdr_resolution_date = ?
               WHERE pdr_usr_id = ? AND pdr_status = ?',
-            array($status, DATETIME_NOW, $decidedBy, $usrId, self::STATUS_OPEN)
+            array($status, DATETIME_NOW, $decidedBy, $resolutionDate, $usrId, self::STATUS_OPEN)
         )->rowCount();
 
         if ($updated === 0 && ($firstName !== null || $lastName !== null)) {
             $gDb->queryPrepared(
                 'INSERT INTO ' . self::getTableName() . '
-                        (pdr_uuid, pdr_org_id, pdr_usr_id, pdr_first_name, pdr_last_name, pdr_status, pdr_received, pdr_decided, pdr_decided_usr_id)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-                array(Uuid::uuid4()->toString(), (int) $gCurrentOrgId, $usrId, $firstName, $lastName, $status, DATETIME_NOW, DATETIME_NOW, $decidedBy)
+                        (pdr_uuid, pdr_org_id, pdr_usr_id, pdr_first_name, pdr_last_name, pdr_status, pdr_received, pdr_decided, pdr_decided_usr_id, pdr_resolution_date)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                array(Uuid::uuid4()->toString(), (int) $gCurrentOrgId, $usrId, $firstName, $lastName, $status, DATETIME_NOW, DATETIME_NOW, $decidedBy, $resolutionDate)
             );
         }
     }

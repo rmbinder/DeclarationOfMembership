@@ -142,7 +142,9 @@ class ConfigTable
             'optin' => '1',
             'optin_days' => '14',
             'delete_refused' => '1',
-            'send_login' => '0'
+            'send_login' => '0',
+            // Aufnahme per Vorstandsbeschluss: beim Aufnehmen das Datum des Beschlusses abfragen
+            'resolution' => '0'
         );
 
         // Texte des Antragsverfahrens; leer = Standardtext aus der Sprachdatei

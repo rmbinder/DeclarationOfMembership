@@ -213,4 +213,8 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING_DOCUMENTS">#VAR1# documents of paper applications are stored. They will be deleted on removal.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT">For the role "#VAR1#" the switch "#VAR4#" is turned on under #VAR2# → #VAR3#. Admidio then assigns this role to every new profile and every accepted registration, and these persons would appear here as open applications. Turn the switch off for this role and save the role. Admidio needs at least one role with this switch; keep it on for the role of the members (e.g. "Member").</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_MEMBERS">The role for applicants "#VAR1#" contains #VAR2# contacts that have login data or are already members of the member role. They would appear as open applications and would be deleted when refused. Select a separate, empty role for applicants (e.g. "Applicants").</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION">Admission by board resolution</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DESC">If turned on, the date of the board resolution is asked for when an application (online or on paper) is accepted. It is preset to today, can be changed and is shown in the list of accepted applications. When turned off, the field stays hidden everywhere.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE">Resolution of</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE_FUTURE">The date of the board resolution must not be in the future.</string>
 </resources>

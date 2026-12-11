@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
     pdr_received            timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP,
     pdr_decided             timestamp           NULL        DEFAULT NULL,
     pdr_decided_usr_id      integer unsigned    NULL        DEFAULT NULL,
+    pdr_resolution_date     date                NULL        DEFAULT NULL,
     pdr_file                varchar(64)         NULL        DEFAULT NULL,
     pdr_file_type           varchar(50)         NULL        DEFAULT NULL,
     pdr_file_size           integer unsigned    NULL        DEFAULT NULL,

@@ -313,6 +313,11 @@ final class PreferencesPresenter
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SEND_LOGIN_DESC'
         ));
 
+        $form->addRadioButton('resolution', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION'), $yesNo, array(
+            'defaultValue' => (int) ($config['resolution'] ?? 0),
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DESC'
+        ));
+
         $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('application_texts.php')) . '">'
             . '<i class="bi bi-pencil-square me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_EDIT_APPLICATION_TEXTS') . '</a>';
         $form->addCustomContent('application_texts_link', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_TEXTS'), $html, array(

@@ -41,6 +41,9 @@
                                     <th scope="col">{$l10n->get('SYS_NAME')}</th>
                                     <th scope="col" class="d-none d-md-table-cell">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_DATE')}</th>
                                     <th scope="col">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DECIDED_ON')}</th>
+                                    {if $pdmTab eq 'accepted' && $pdmResolution}
+                                        <th scope="col">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE')}</th>
+                                    {/if}
                                     <th scope="col" class="d-none d-sm-table-cell">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETION_ON')}</th>
                                     <th scope="col"><span class="visually-hidden">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENT')}</span></th>
                                 </tr>
@@ -71,6 +74,9 @@
                                         </th>
                                         <td class="d-none d-md-table-cell">{$record.received}</td>
                                         <td>{$record.decided}</td>
+                                        {if $pdmTab eq 'accepted' && $pdmResolution}
+                                            <td>{$record.resolution}</td>
+                                        {/if}
                                         <td class="d-none d-sm-table-cell">
                                             {if $record.deletion neq ''}{$record.deletion}{else}<span class="text-body-secondary">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETION_AFTER_MEMBERSHIP')}</span>{/if}
                                         </td>
@@ -144,6 +150,13 @@
                                                     action="{$pdmActionForms.accept.action|escape:'html'}" data-confirm="{$applicant.acceptConfirm|escape:'html'}">
                                                     <input type="hidden" name="adm_csrf_token" value="{$pdmActionForms.accept.token|escape:'html'}">
                                                     <input type="hidden" name="user_uuid" value="{$applicant.uuid|escape:'html'}">
+                                                    {if $pdmResolution}
+                                                        <div class="d-flex align-items-center gap-1">
+                                                            <label class="form-label small mb-0 text-nowrap" for="resolution_date_{$applicant.uuid|escape:'html'}">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE')}</label>
+                                                            <input type="date" class="form-control form-control-sm focus-ring w-auto" name="resolution_date" required
+                                                                id="resolution_date_{$applicant.uuid|escape:'html'}" value="{$pdmToday}" max="{$pdmToday}">
+                                                        </div>
+                                                    {/if}
                                                     <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCEPT')}</button>
                                                 </form>
                                                 <form class="pdm-application-action d-flex flex-wrap align-items-center justify-content-md-end gap-2" method="post"

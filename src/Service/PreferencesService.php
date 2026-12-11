@@ -115,6 +115,9 @@ final class PreferencesService
                 if (isset($formData['send_login'])) {
                     $config['send_login'] = (int) $formData['send_login'] === 1 ? 1 : 0;
                 }
+                if (isset($formData['resolution'])) {
+                    $config['resolution'] = (int) $formData['resolution'] === 1 ? 1 : 0;
+                }
                 // die Antragsteller-Rolle muss eine eigene Rolle nur für Antragsteller sein (siehe getApplicantRoleErrors())
                 $roleErrors = (new ApplicationService($pPreferences))->getApplicantRoleErrors();
                 if (count($roleErrors) > 0) {

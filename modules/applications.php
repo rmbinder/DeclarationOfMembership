@@ -19,6 +19,7 @@
  *             delete_unconfirmed - unbestätigten Antrag löschen (POST)
  * user_uuid : UUID des Antragstellers (POST)
  * send_mail : beim Ablehnen eine E-Mail an den Antragsteller senden (POST, 1 oder fehlt)
+ * resolution_date : beim Aufnehmen das Datum des Vorstandsbeschlusses (POST, Y-m-d; nur mit „Aufnahme per Vorstandsbeschluss“)
  *
  * Die Aktionen werden mit dem CSRF-Token eines Formularobjekts gesendet, das beim Anzeigen der Liste
  * in der Sitzung abgelegt wird (eines je Aktion, siehe createActionForms()).
@@ -87,7 +88,20 @@ try {
             $name = $user->getValue('FIRST_NAME') . ' ' . $user->getValue('LAST_NAME');
 
             if ($getMode === 'accept') {
-                $applicationService->acceptApplicant($user);
+                $resolutionDate = null;
+                if ($applicationService->isResolutionEnabled()) {
+                    // Datum des Vorstandsbeschlusses: Pflicht, gültig und nicht in der Zukunft
+                    $value = trim((string) ($formValues['resolution_date'] ?? ''));
+                    $date = \DateTime::createFromFormat('!Y-m-d', $value);
+                    if ($date === false || $date->format('Y-m-d') !== $value) {
+                        throw new Exception('SYS_DATE_INVALID', array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE'), 'YYYY-MM-DD'));
+                    }
+                    if ($value > DATE_NOW) {
+                        throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE_FUTURE');
+                    }
+                    $resolutionDate = $value;
+                }
+                $applicationService->acceptApplicant($user, $resolutionDate);
                 $message = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ACCEPTED', array($name));
             } else {
                 $applicationService->refuseApplicant($user, (string) ($formValues['send_mail'] ?? '0') === '1');
@@ -153,6 +167,7 @@ try {
                 'signed' => pdmFormatDate($row['pdr_signed_date']),
                 'enteredBy' => trim($row['entered_first_name'] . ' ' . $row['entered_last_name']),
                 'decided' => pdmFormatDate($row['pdr_decided']),
+                'resolution' => pdmFormatDate($row['pdr_resolution_date'] ?? null),
                 'status' => (string) $row['pdr_status'],
                 'deletion' => $deletion !== null ? pdmFormatDate($deletion) : '',
                 'documentUrl' => $row['pdr_file'] !== null ? Helper::url('document.php', array('record_uuid' => $row['pdr_uuid'])) : ''
@@ -216,7 +231,9 @@ try {
     $page->assignSmartyVariable('pdmUnconfirmed', $unconfirmed);
     $page->assignSmartyVariable('pdmUnconfirmedDesc', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_UNCONFIRMED_APPLICATIONS_DESC', array($days)));
     $page->assignSmartyVariable('pdmEmailLabel', $gProfileFields->getProperty('EMAIL', 'usf_name'));
-    $page->assignSmartyVariable('pdmActionForms', $isReady ? createActionForms($urlList) : array());
+    $page->assignSmartyVariable('pdmResolution', $applicationService->isResolutionEnabled());
+    $page->assignSmartyVariable('pdmToday', DATE_NOW);
+    $page->assignSmartyVariable('pdmActionForms', $isReady ? createActionForms($urlList, $applicationService->isResolutionEnabled()) : array());
     $page->addHtmlByTemplate('applications.plugin.declarationofmembership.tpl');
     $page->addJavascript('
         $("form.pdm-application-action").on("submit", function (event) {
@@ -236,10 +253,11 @@ try {
  * FormPresenter::validate() das Token und dass nur die Felder des Formulars gesendet wurden.
  *
  * @param string $urlList Adresse der Antragsliste
+ * @param bool $resolution beim Aufnehmen das Datum des Vorstandsbeschlusses abfragen
  * @return array<string,array{action:string,token:string}> Ziel und CSRF-Token je Aktion
  * @throws Exception
  */
-function createActionForms(string $urlList): array
+function createActionForms(string $urlList, bool $resolution = false): array
 {
     global $gCurrentSession, $gL10n;
 
@@ -248,6 +266,12 @@ function createActionForms(string $urlList): array
         $action = SecurityUtils::encodeUrl($urlList, array('mode' => $mode));
         $form = new FormPresenter('adm_pdm_application_' . $mode, 'applications.plugin.declarationofmembership.tpl', $action);
         $form->addInput('user_uuid', '', '', array('property' => FormPresenter::FIELD_HIDDEN));
+        if ($mode === 'accept' && $resolution) {
+            $form->addInput('resolution_date', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE'), DATE_NOW, array(
+                'type' => 'date',
+                'property' => FormPresenter::FIELD_REQUIRED
+            ));
+        }
         if ($mode === 'refuse') {
             $form->addCheckbox('send_mail', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SEND_REFUSE_MAIL'), true);
         }

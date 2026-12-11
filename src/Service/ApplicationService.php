@@ -127,6 +127,14 @@ class ApplicationService
     }
 
     /**
+     * Wird bei der Aufnahme das Datum des Vorstandsbeschlusses abgefragt?
+     */
+    public function isResolutionEnabled(): bool
+    {
+        return !empty($this->pPreferences->config['application']['resolution']);
+    }
+
+    /**
      * Ist das Opt-in aktiviert?
      *
      * @return bool
@@ -446,7 +454,7 @@ class ApplicationService
      * @return void
      * @throws Exception
      */
-    public function acceptApplicant(User $user): void
+    public function acceptApplicant(User $user, ?string $resolutionDate = null): void
     {
         global $gDb, $gCurrentUser, $gSettingsManager;
 
@@ -459,7 +467,7 @@ class ApplicationService
 
         $this->removeFromApplicantRole($usrId);
 
-        RecordService::decide($usrId, RecordService::STATUS_ACCEPTED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+        RecordService::decide($usrId, RecordService::STATUS_ACCEPTED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'), $resolutionDate);
 
         $gDb->endTransaction();
 

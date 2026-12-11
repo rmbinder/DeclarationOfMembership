@@ -10,6 +10,7 @@
     {include 'sys-template-parts/form.input.tpl' data=$elements['optin_days']}
     {include 'sys-template-parts/form.radio.tpl' data=$elements['delete_refused']}
     {include 'sys-template-parts/form.radio.tpl' data=$elements['send_login']}
+    {include 'sys-template-parts/form.radio.tpl' data=$elements['resolution']}
     {include 'sys-template-parts/form.custom-content.tpl' data=$elements['application_texts_link']}
     {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_save_pdm_application']}
     <div class="form-alert" style="display: none;">&nbsp;</div>

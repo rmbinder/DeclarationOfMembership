@@ -167,4 +167,13 @@ final class UpdateStepsCode
     {
         RecordService::createTable();
     }
+
+    /**
+     * Ab 4.0.0-beta.3: ergänzt im Verlauf der Anträge die Spalte für das Datum des Vorstandsbeschlusses, wenn die
+     * Tabelle aus einer Testversion ohne diese Spalte stammt. Vorhandene Einträge bleiben unverändert.
+     */
+    public static function updateStep55BeschlussdatumErgaenzen(): void
+    {
+        RecordService::addResolutionColumn();
+    }
 }
