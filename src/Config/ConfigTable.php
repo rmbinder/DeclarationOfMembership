@@ -31,7 +31,7 @@ if (!defined('ADMIDIO_PATH')) {
 class ConfigTable
 {
     /** Stand der Dateien (wird unter „Informationen“ angezeigt) */
-    public const STAND = '07.12.2026';
+    public const STAND = '11.12.2026';
 
     /** Kürzel, mit dem die Zeilen dieses Plugins in der gemeinsamen Tabelle beginnen */
     public const SHORTCUT = 'PDM';

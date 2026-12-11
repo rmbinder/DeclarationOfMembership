@@ -160,7 +160,7 @@ final class UpdateStepsCode
     }
 
     /**
-     * Ab 4.0.0-beta.13: legt die Tabelle für den Verlauf der Anträge (Archiv, Papieranträge, Löschfristen) an,
+     * Ab 4.0.0-beta.3: legt die Tabelle für den Verlauf der Anträge (Archiv, Papieranträge, Löschfristen) an,
      * wenn eine frühere Version aktualisiert wird (eine neue Installation bekommt sie aus db_scripts/install.sql).
      */
     public static function updateStep50VerlaufTabelleAnlegen(): void

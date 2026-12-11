@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- DeclarationOfMembership 4.0: Tabellen anlegen, Konfiguration ergänzen, vorhandenen Menüeintrag übernehmen, fehlende Antragstabelle anlegen (Update von 4.0.0-beta.1), Tabelle für die Obergrenze anlegen (ab 4.0.0-beta.3), Tabelle für den Verlauf der Anträge anlegen (ab 4.0.0-beta.13). -->
+<!-- DeclarationOfMembership 4.0: Tabellen anlegen, Konfiguration ergänzen, vorhandenen Menüeintrag übernehmen, fehlende Antragstabelle anlegen (Update von 4.0.0-beta.1), Tabellen für die Obergrenze und den Verlauf der Anträge anlegen (ab 4.0.0-beta.3). -->
 <update>
     <step id="10">UpdateStepsCode::updateStep10TabellenAnlegen</step>
     <step id="20">UpdateStepsCode::updateStep20KonfigurationErgaenzen</step>

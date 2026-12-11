@@ -46,7 +46,7 @@ ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
 
-/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten), ab 4.0.0-beta.13 */
+/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten), ab 4.0.0-beta.3 */
 CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
 (
     pdr_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
