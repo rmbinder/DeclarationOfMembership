@@ -64,6 +64,8 @@ final class PreferencesService
                 if (isset($formData['captcha'])) {
                     $pPreferences->config['options']['captcha'] = $formData['captcha'] === SpamProtection::MODE_ALTCHA ? SpamProtection::MODE_ALTCHA : SpamProtection::MODE_ADMIDIO;
                 }
+                $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
+                $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
                 $pPreferences->save();
                 if ($orgExists) {
                     $pPreferences->updateOrgId();

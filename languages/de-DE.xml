@@ -138,6 +138,12 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">Es sind noch keine Profilfelder für die Beitrittserklärung ausgewählt. Wählen Sie sie in den Einstellungen unter „Anzeigefelder“ aus.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM">Beitrittserklärung öffnen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_REMOVAL_WARNING">Beim Entfernen werden alle Einstellungen der Beitrittserklärung und alle noch nicht bestätigten Anträge samt den dort eingegebenen Daten gelöscht. Bereits gespeicherte Registrierungen und Mitglieder bleiben erhalten. Auch der Ordner adm_my_files/declarationofmembership wird gelöscht. Wenn Sie die Daten behalten möchten, deaktivieren Sie das Plugin, statt es zu entfernen.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Menüeintrag anzeigen für</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO">wie in der Menüverwaltung eingestellt</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS">Besucher ohne Anmeldung und berechtigte Rollen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">„Besucher ohne Anmeldung und berechtigte Rollen“: Nicht angemeldete Besucher sehen den Menüeintrag, um einen Antrag zu stellen. Angemeldet sehen ihn nur Administratoren, die Rollen unter „Berechtigungen“ und die unten gewählten Rollen. Die Rollen unter „Sichtbar für“ in der Menüverwaltung gelten dann nicht. Der Link zum Formular funktioniert weiterhin für alle.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES">Menüeintrag zusätzlich für</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC">Weitere Rollen, die den Menüeintrag sehen, wenn oben „Besucher ohne Anmeldung und berechtigte Rollen“ gewählt ist (z. B. Vorstand).</string>
     <!-- Bezeichnungen von Profilfeldern und Kategorien, die mit diesen Schlüsseln angelegt wurden -->
     <string name="PMB_ACCESSION">Beitritt</string>
     <string name="PMB_ACCOUNT_DATA">Kontodaten</string>

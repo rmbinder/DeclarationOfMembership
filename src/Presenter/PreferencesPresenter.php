@@ -304,7 +304,7 @@ final class PreferencesPresenter
     }
 
     /**
-     * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots
+     * Optionen: Organisation, Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots, Sichtbarkeit des Menüeintrags
      */
     public function createOptionsForm(): string
     {
@@ -339,6 +339,27 @@ final class PreferencesPresenter
             'defaultValue' => ($config['options']['captcha'] ?? 'altcha') === 'admidio' ? 'admidio' : 'altcha',
             'showContextDependentFirstEntry' => false,
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC'
+        ));
+        $form->addRadioButton('menu_visibility', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY'), array(
+            0 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO'),
+            1 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS')
+        ), array(
+            'defaultValue' => (int) ($config['options']['menu_visibility'] ?? 0) === 1 ? 1 : 0,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC'
+        ));
+        $form->addSelectBoxFromSql('menu_roles', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES'), $gDb, array(
+            'query' => 'SELECT rol_id, rol_name, cat_name
+                          FROM ' . TBL_ROLES . '
+                    INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
+                         WHERE rol_valid = true
+                           AND cat_type = \'ROL\'
+                           AND (cat_org_id = ? OR cat_org_id IS NULL)
+                      ORDER BY cat_sequence, rol_name',
+            'params' => array((int) $GLOBALS['gCurrentOrgId'])
+        ), array(
+            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['options']['menu_roles'] ?? array())))),
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC',
+            'multiselect' => true
         ));
         $form->addSubmitButton('adm_button_save_pdm_options', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 

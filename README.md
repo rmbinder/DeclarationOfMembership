@@ -47,6 +47,14 @@ The form is protected by an invisible honeypot field, a minimum time for filling
 (proof of work in the browser, runs on your own server, no cookies, no third parties; default) or the image captcha
 of Admidio is used. The ALTCHA libraries are bundled under libs/altcha-php and assets/altcha (MIT license).
 
+### Menu item
+
+By default the rights of the menu administration of Admidio apply. With the option *Show menu entry to:
+Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Options)
+the menu entry is shown to visitors who are not logged in, to administrators, to the roles with access to the settings
+or the list of applications and to the roles selected under *Also show menu entry to*. Logged-in members do not see it
+then; the link to the form still works for everybody.
+
 ### Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin and unconfirmed applications are deleted;
