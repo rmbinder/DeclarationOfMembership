@@ -1,17 +1,53 @@
-# DeclarationOfMembership
+<img src="docs/images/banner-en-dark.webp" alt="DeclarationOfMembership: Admidio plugin for online membership applications (online application, review and approval, member integration)" width="100%">
 
-'DeclarationOfMembership' is an Admidio plugin. It creates an online membership declaration.
+# Declaration of membership for Admidio (declarationofmembership)
+
+🇬🇧 **English** · 🇩🇪 [Deutsch](README.de.md)
+
+[![Admidio 6](https://img.shields.io/badge/Admidio-6.x-0c3550)](https://www.admidio.org)
+[![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)](https://www.php.net)
+[![License: GPL-2.0-only](https://img.shields.io/badge/License-GPL--2.0--only-blue)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/rmbinder/DeclarationOfMembership)](https://github.com/rmbinder/DeclarationOfMembership/releases)
+
+An online declaration of membership for [Admidio](https://www.admidio.org): applicants fill in the form and their data is stored
+in Admidio as a registration or an application. With the optional application procedure, approvers accept or refuse the
+applications, paper applications can be entered as well, and an archive with deletion periods and a deletion log supports
+data protection.
+
+- Version 4.0.0-beta.3, plugin ID `declarationofmembership`
+- Repository: <https://github.com/rmbinder/DeclarationOfMembership>
+- Downloads: <https://github.com/rmbinder/DeclarationOfMembership/releases>
+- License: GPL-2.0-only
+
+Detailed documentation: [Documentation](docs/documentation-en.pdf) (English, PDF) · [Dokumentation](docs/documentation-de.pdf) (German, PDF)
+
+## Contents
+
+1. [Requirements](#requirements)
+2. [Installation](#installation)
+3. [Update from version 3.x](#update-from-version-3x)
+4. [Settings](#settings)
+5. [Application procedure (optional)](#application-procedure-optional)
+6. [Approvers, paper applications and archive](#approvers-paper-applications-and-archive)
+7. [Deletion log and data protection role](#deletion-log-and-data-protection-role)
+8. [Maintenance job (cron)](#maintenance-job-cron)
+9. [Web server: protect the documents folder](#web-server-protect-the-documents-folder)
+10. [Spam protection](#spam-protection)
+11. [Menu item](#menu-item)
+12. [Uninstallation](#uninstallation)
+
+## Requirements
 
 Version 4.0 requires Admidio 6.0 or newer and PHP 8.2 or newer. For Admidio 5 use version 3.0.2.
 
-### Installation
+## Installation
 
 1. Open Administration > Plugin manager and upload the zip file of the plugin.
    (Alternatively copy the folder 'declarationofmembership' into the folder 'plugins' of Admidio.)
 2. Install the plugin in the plugin manager. A menu item is created under 'Extensions'.
 3. The settings can be found under Settings > Extensions > ONLINE - Declaration of Membership.
 
-### Update from version 3.x
+## Update from version 3.x
 
 Version 3.x was installed in the folder 'DeclarationOfMembership'. From version 4.0 on the folder and the
 plugin ID are written in lower case: 'declarationofmembership'.
@@ -32,7 +68,7 @@ The settings of version 3.x are taken over, and the existing menu item now point
 If the old plugin is removed only after version 4.0 was uploaded, Admidio may disable version 4.0
 at the same time. Enable it again in the plugin manager; nothing else is lost.
 
-### Settings
+## Settings
 
 Settings → Extensions → ONLINE - Declaration of Membership groups the cards by purpose:
 
@@ -55,7 +91,7 @@ switches under Groups & roles → Edit role:
 - *View role memberships* and *View profiles of role members*: *Nobody* or *Leaders*, so applicants cannot see each other
 - no members added by hand; the plugin assigns the applicants
 
-### Application procedure (optional)
+## Application procedure (optional)
 
 Without the application procedure every declaration is saved as a registration of Admidio, as before.
 With the application procedure (Settings > Extensions > ONLINE - Declaration of Membership > Application procedure;
@@ -63,7 +99,7 @@ select the roles first under *Roles and permissions*) the applicant is saved as 
 the e-mail address first (double opt-in). Authorized roles accept or refuse the applicants in the list of applications;
 accepted applicants become members of the selected member role.
 
-### Approvers, paper applications and archive
+## Approvers, paper applications and archive
 
 Logged-in users with access to the list of applications (approvers) land on the list of applications when they open
 the menu entry; visitors see the form. In the list approvers can:
@@ -89,7 +125,7 @@ reference to the document; no form data).
 The clean-up runs once a day with the first page call, whenever the list of applications is opened and, if set up,
 with the maintenance jobs of Admidio (see below). Expired unconfirmed applications are deleted at the same time.
 
-### Deletion log and data protection role
+## Deletion log and data protection role
 
 Every deletion of application data is written to the deletion log (table adm_plugin_pdm_deletion_log): automatic
 deletions after the deletion period, expired confirmation links, deleted contacts and manual deletions (deleting an
@@ -108,7 +144,7 @@ entry when logged in and land directly on the deletion log. They may only read a
 applications, the archive, the documents, paper applications and the settings stay closed to them, which is checked
 on the server for every page. Administrators always have access.
 
-### Maintenance job (cron)
+## Maintenance job (cron)
 
 The plugin registers the job `declarationofmembership:cleanup` for the maintenance jobs of Admidio 6. It runs the
 clean-up described above independent of visitors. Set up a cron job on the server, for example hourly:
@@ -121,7 +157,7 @@ clean-up described above independent of visitors. Set up a cron job on the serve
 `--organization=<shortname>`. To run only this job use `--job=declarationofmembership:cleanup`. Without a cron job
 the clean-up keeps running with the daily page call and when the list of applications is opened.
 
-### Web server: protect the documents folder
+## Web server: protect the documents folder
 
 The uploaded documents are stored in `adm_my_files/declarationofmembership/documents/` with random names and no
 file extension. Under **Apache** the bundled `.htaccess` blocks direct access (`AllowOverride` must allow it).
@@ -139,14 +175,14 @@ directly (`curl -I https://example.org/adm_my_files/declarationofmembership/docu
 403 or 404. *View document* keeps working because PHP reads the file itself. With Docker or a reverse proxy the rule
 belongs to the server that delivers the files.
 
-### Spam protection
+## Spam protection
 
 The form is protected by an invisible honeypot field, a minimum time for filling in the form and a limit of
 5 declarations per sender and 50 declarations in total per hour. In addition either the invisible ALTCHA
 (proof of work in the browser, runs on your own server, no cookies, no third parties; default) or the image captcha
 of Admidio is used. The ALTCHA libraries are bundled under libs/altcha-php and assets/altcha (MIT license).
 
-### Menu item
+## Menu item
 
 By default the rights of the menu administration of Admidio apply. With the option *Show menu entry to:
 Visitors who are not logged in and authorized roles* (Settings → Extensions → ONLINE - Declaration of Membership → Roles and permissions)
@@ -155,7 +191,7 @@ or the list of applications, to the data protection roles (deletion log) and to 
 then; the link to the form still works for everybody. New installations use this option by default; installations
 taken over from version 3.x keep their previous setting.
 
-### Uninstallation
+## Uninstallation
 
 Remove the plugin in the plugin manager. All settings of the plugin, unconfirmed applications, the archive of
 applications, the deletion log and all uploaded documents are deleted;
