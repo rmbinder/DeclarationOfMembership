@@ -78,7 +78,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_MISSING">"#VAR1#" is not set or the role does no longer exist.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_ADMINISTRATOR">The administrator role must not be used for "#VAR1#".</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">The role for applicants and the role on acceptance must be different.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Please select the role for applicants and the role on acceptance.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Please select and save the role for applicants and the role on acceptance under "Roles and permissions" before you turn on the application procedure.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">For the confirmation by email the field "#VAR1#" must be displayed in the declaration of membership and must be a required field.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">The email with the confirmation link could not be sent. Please try again later or contact the board.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NOT_SENT">The email to #VAR1# could not be sent.</string>
@@ -129,7 +129,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LONG_OPEN">open for more than 3 months</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_WARNING">Refused applicants are kept with all data entered in the application (possibly including the IBAN). Under the GDPR, data that is no longer needed must be deleted: please delete such contacts regularly yourself.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IBAN_INVALID">The IBAN entered in the field #VAR1_BOLD# is not valid (check digits do not match). Please check your input for typos.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS">Permissions</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACTIONS">Actions</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NAME_DESC">Shows the field "Login name" in the form. If it is enabled, the automatic login name is not available.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">No profile fields have been selected for the declaration of membership yet. Select them in the preferences under "Displayed fields".</string>
@@ -138,7 +137,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Show menu entry to</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO">as set in the menu administration</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS">Visitors who are not logged in and authorized roles</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">"Visitors who are not logged in and authorized roles": visitors who are not logged in see the menu entry so they can apply. Logged-in users see it only if they are administrators, members of the roles under "Permissions" or of the roles chosen below. The roles under "Visible for" in the menu administration are then ignored. The link to the form keeps working for everyone.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">"Visitors who are not logged in and authorized roles": visitors who are not logged in see the menu entry so they can apply. Logged-in users see it only if they are administrators, members of the roles for the list of applications, data protection and settings (above) or of the roles chosen below. The roles under "Visible for" in the menu administration are then ignored. The link to the form keeps working for everyone.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES">Also show menu entry to</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC">Further roles that see the menu entry when "Visitors who are not logged in and authorized roles" is selected above (e.g. the board).</string>
     <!-- Bezeichnungen von Profilfeldern und Kategorien, die mit diesen Schlüsseln angelegt wurden -->
@@ -202,7 +201,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_STATUS_DELETED">Deleted unconfirmed</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_ON">signed on #VAR1#</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ENTERED_BY">entered by #VAR1#</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS">Paper applications and deletion periods</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS">Paper applications, deletion periods and log</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS_DESC">The periods apply centrally to all applications of this organization. The club sets them itself (e.g. according to its statutes, data protection concept and retention duties) and, if in doubt, agrees them with its association or data protection officer. The automatic clean-up only deletes the archive entry and the document, never the contact.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB">Largest file (MB)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB_DESC">Limit for the scanned paper application. The server allows at most #VAR1# MB (upload_max_filesize and post_max_size).</string>
@@ -218,7 +217,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE">Resolution of</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE_FUTURE">The date of the board resolution must not be in the future.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG">Deletion log</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC">All deletions of application data, without names and e-mail addresses. Visible to administrators and the data protection roles under "Permissions".</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC">All deletions of application data, without names and e-mail addresses. Visible to administrators and the data protection roles under "Roles and permissions".</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_PAGE_DESC">All deletions of application data of this organization, automatic and manual. The log contains no personal data of the applicants; the number is the running number of the application in the archive. Entries are deleted automatically after #VAR1# years. The newest 500 entries are shown; the CSV export contains all of them.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS">Keep deletion log (years)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS_DESC">How long entries stay in the deletion log before they are deleted automatically. Default: 3.</string>
@@ -247,4 +246,14 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_DAILY">automatic (page call)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_LIST">automatic (list of applications)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_MAINTENANCE">maintenance job (maintenance:run)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_GROUP_FORM">Form and fields</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS">Form options</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS">Roles and permissions</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">All roles of the plugin in one place. The plugin does not create roles itself; create them under Groups &amp; roles of Admidio and select them here.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION">Applicants and admission</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_ACCESS">Approvers, data protection and settings</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_MENU">Menu entry</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MANAGE_ROLES">Manage roles</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE">Create new role</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">The role for applicants is a separate, empty role (e.g. "Applicants"). In #VAR1# → #VAR2#: turn off "#VAR3#" (Admidio needs this switch on at least one other role, e.g. "Member"), tick no rights under "#VAR4#", set "#VAR5#" and "#VAR6#" to "#VAR7#" or "#VAR8#" so applicants cannot see each other. Do not add members by hand; the plugin does that.</string>
 </resources>

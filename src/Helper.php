@@ -130,7 +130,7 @@ final class Helper
 
     /**
      * Darf der Benutzer die Einstellungen des Plugins bearbeiten?
-     * Administratoren immer, sonst Mitglieder der unter „Berechtigungen“ gewählten Rollen.
+     * Administratoren immer, sonst Mitglieder der unter „Rollen und Berechtigungen“ gewählten Rollen.
      */
     public static function isUserAuthorizedForPreferences(?ConfigTable $pPreferences = null): bool
     {
@@ -154,7 +154,7 @@ final class Helper
 
     /**
      * Darf der Benutzer das Löschprotokoll lesen und exportieren?
-     * Administratoren immer, sonst nur Mitglieder der unter „Berechtigungen“ gewählten Datenschutz-Rollen.
+     * Administratoren immer, sonst nur Mitglieder der unter „Rollen und Berechtigungen“ gewählten Datenschutz-Rollen.
      * Die Rollen mit Zugriff auf die Einstellungen oder die Antragsliste dürfen es nicht automatisch.
      */
     public static function isUserAuthorizedForDeletionLog(?ConfigTable $pPreferences = null): bool

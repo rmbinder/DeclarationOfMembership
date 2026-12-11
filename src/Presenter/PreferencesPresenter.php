@@ -5,7 +5,10 @@
  *
  * Die Einstellungen erscheinen in Admidio 6 unter Einstellungen → Erweiterungen als eigener
  * Bereich mit mehreren Karten. Dieselben Karten zeigt die Seite modules/preferences.php für
- * Rollen, die unter „Berechtigungen“ zusätzlich zu den Administratoren freigegeben sind.
+ * Rollen, die unter „Rollen und Berechtigungen“ zusätzlich zu den Administratoren freigegeben sind.
+ *
+ * Die Karten sind nach Zweck gebündelt: Formular und Felder, Antragsverfahren, Rollen und Berechtigungen,
+ * Papieranträge, Löschfristen und Protokoll.
  *
  * Jedes Formular hat eine ID, die mit „adm_preferences_form_“ beginnt: Die Einstellungsseite von
  * Admidio sendet solche Formulare per AJAX ab und zeigt die Antwort im Formular an.
@@ -69,40 +72,55 @@ final class PreferencesPresenter
      */
     public function createCards(): string
     {
-        global $gL10n, $gCurrentUser, $gCurrentOrganization;
+        global $gL10n, $gCurrentOrganization;
 
-        $cards = array(
-            array('id' => 'displayed_fields', 'icon' => 'bi-ui-checks', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS',
-                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC', 'html' => $this->createDisplayedFieldsForm()),
-            array('id' => 'required_fields', 'icon' => 'bi-asterisk', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS',
-                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC', 'html' => $this->createRequiredFieldsForm()),
-            array('id' => 'application', 'icon' => 'bi-person-check', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE',
-                'desc' => '', 'html' => $this->createApplicationForm()),
-            array('id' => 'organization', 'icon' => 'bi-building', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG',
-                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC', 'html' => $this->createOrganizationForm()),
-            array('id' => 'options', 'icon' => 'bi-gear', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS',
-                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC',
-                'descParams' => array($gCurrentOrganization->getValue('org_longname')), 'html' => $this->createOptionsForm()),
-            array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
-                'desc' => '', 'html' => $this->createAutoReplyMailForm()),
-            array('id' => 'records', 'icon' => 'bi-archive', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS',
-                'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS_DESC', 'html' => $this->createRecordsForm())
+        $groups = array(
+            array('title' => 'PLG_DECLARATION_OF_MEMBERSHIP_PREF_GROUP_FORM', 'icon' => 'bi-ui-checks', 'cards' => array(
+                array('id' => 'displayed_fields', 'icon' => 'bi-ui-checks', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_DISPLAYED_FIELDS_DESC', 'html' => $this->createDisplayedFieldsForm()),
+                array('id' => 'required_fields', 'icon' => 'bi-asterisk', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REQUIRED_FIELDS_DESC', 'html' => $this->createRequiredFieldsForm()),
+                array('id' => 'options', 'icon' => 'bi-gear', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_OPTIONS_CURRENT_ORG_DESC',
+                    'descParams' => array($gCurrentOrganization->getValue('org_longname')), 'html' => $this->createOptionsForm()),
+                array('id' => 'autoreply_mail', 'icon' => 'bi-envelope-arrow-down', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_AUTOREPLYMAIL',
+                    'desc' => '', 'html' => $this->createAutoReplyMailForm())
+            )),
+            array('title' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE', 'icon' => 'bi-person-check', 'cards' => array(
+                array('id' => 'application', 'icon' => 'bi-person-check', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICATION_PROCEDURE',
+                    'desc' => '', 'html' => $this->createApplicationForm()),
+                array('id' => 'organization', 'icon' => 'bi-building', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_REGISTRATION_ORG_CARD_DESC', 'html' => $this->createOrganizationForm())
+            )),
+            array('title' => 'PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS', 'icon' => 'bi-people', 'cards' => array(
+                array('id' => 'roles', 'icon' => 'bi-people', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC', 'html' => $this->createRolesForm())
+            )),
+            array('title' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS', 'icon' => 'bi-archive', 'cards' => array(
+                array('id' => 'records', 'icon' => 'bi-archive', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS',
+                    'desc' => 'PLG_DECLARATION_OF_MEMBERSHIP_RECORDS_DESC', 'html' => $this->createRecordsForm())
+            )),
+            array('title' => '', 'icon' => '', 'cards' => array(
+                array('id' => 'informations', 'icon' => 'bi-info-circle', 'title' => 'SYS_INFORMATIONS',
+                    'desc' => '', 'html' => $this->createInformationsForm())
+            ))
         );
-        if ($gCurrentUser->isAdministrator()) {
-            $cards[] = array('id' => 'access', 'icon' => 'bi-key', 'title' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS',
-                'desc' => '', 'html' => $this->createAccessForm());
-        }
-        $cards[] = array('id' => 'informations', 'icon' => 'bi-info-circle', 'title' => 'SYS_INFORMATIONS',
-            'desc' => '', 'html' => $this->createInformationsForm());
 
-        foreach ($cards as &$card) {
-            $card['title'] = $gL10n->get($card['title']);
-            $card['desc'] = $card['desc'] !== '' ? $gL10n->get($card['desc'], $card['descParams'] ?? array()) : '';
+        foreach ($groups as $index => &$group) {
+            $group['id'] = 'pdm_group_' . $index;
+            $group['title'] = $group['title'] !== '' ? $gL10n->get($group['title']) : '';
+            // eine Gruppe mit nur einer Karte trägt ihren Namen schon im Kartenkopf
+            $group['showHeading'] = $group['title'] !== '' && count($group['cards']) > 1;
+            foreach ($group['cards'] as &$card) {
+                $card['title'] = $gL10n->get($card['title']);
+                $card['desc'] = $card['desc'] !== '' ? $gL10n->get($card['desc'], $card['descParams'] ?? array()) : '';
+            }
+            unset($card);
         }
-        unset($card);
+        unset($group);
 
         return $this->render('preferences.cards.plugin.declarationofmembership.tpl', array(
-            'pdmCards' => $cards,
+            'pdmGroups' => $groups,
             'pdmFormUrl' => Helper::url('index.php'),
             'pdmRequiredFieldsUrl' => Helper::url('preferences.php', array('mode' => 'card'))
         ));
@@ -252,7 +270,7 @@ final class PreferencesPresenter
      */
     public function createApplicationForm(): string
     {
-        global $gL10n, $gCurrentOrgId, $gDb;
+        global $gL10n;
 
         $applicationService = new ApplicationService($this->pPreferences);
         $config = $this->pPreferences->config['application'];
@@ -266,30 +284,14 @@ final class PreferencesPresenter
         foreach ($config['enabled'] ? $applicationService->getConfigurationErrors() : array() as $error) {
             $html .= '<div class="alert alert-danger mb-2" role="alert"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>' . $error . '</div>';
         }
+        if ($html !== '') {
+            // die Rollen stehen in der Karte „Rollen und Berechtigungen“
+            $html .= '<p class="small mb-2"><a class="link-primary" href="#pdm_card_roles"><i class="bi bi-arrow-down-circle me-1" aria-hidden="true"></i>'
+                . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS') . '</a></p>';
+        }
         $html .= '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('applications.php')) . '">'
             . '<i class="bi bi-person-check me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS') . '</a>';
         $form->addCustomContent('application_status', '', $html);
-
-        // nur Rollen der aktuellen Organisation, keine Administratorrolle, keine Veranstaltungsrollen
-        $sql = array(
-            'query' => 'SELECT rol_id, rol_name, cat_name
-                          FROM ' . TBL_ROLES . '
-                    INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
-                         WHERE rol_valid = true
-                           AND rol_administrator = false
-                           AND cat_type = \'ROL\'
-                           AND (cat_org_id = ? OR cat_org_id IS NULL)
-                      ORDER BY cat_sequence, rol_name',
-            'params' => array((int) $gCurrentOrgId)
-        );
-        $form->addSelectBoxFromSql('applicant_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE'), $gDb, $sql, array(
-            'defaultValue' => (int) $config['applicant_role'] > 0 ? (int) $config['applicant_role'] : '',
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC'
-        ));
-        $form->addSelectBoxFromSql('member_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE'), $gDb, $sql, array(
-            'defaultValue' => (int) $config['member_role'] > 0 ? (int) $config['member_role'] : '',
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC'
-        ));
 
         $yesNo = array(0 => $gL10n->get('SYS_NO'), 1 => $gL10n->get('SYS_YES'));
         $form->addRadioButton('optin', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPTIN'), $yesNo, array(
@@ -353,11 +355,11 @@ final class PreferencesPresenter
     }
 
     /**
-     * Optionen der aktuellen Organisation: Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots, Sichtbarkeit des Menüeintrags
+     * Optionen des Formulars der aktuellen Organisation: Kiosk-Modus, automatischer Anmeldename, Schutz vor Bots
      */
     public function createOptionsForm(): string
     {
-        global $gL10n, $gDb;
+        global $gL10n;
 
         $config = $this->pPreferences->config;
         $form = $this->newForm('options', 'Options');
@@ -379,27 +381,6 @@ final class PreferencesPresenter
             'defaultValue' => ($config['options']['captcha'] ?? 'altcha') === 'admidio' ? 'admidio' : 'altcha',
             'showContextDependentFirstEntry' => false,
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SPAM_PROTECTION_DESC'
-        ));
-        $form->addRadioButton('menu_visibility', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY'), array(
-            0 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO'),
-            1 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS')
-        ), array(
-            'defaultValue' => (int) ($config['options']['menu_visibility'] ?? 0) === 1 ? 1 : 0,
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC'
-        ));
-        $form->addSelectBoxFromSql('menu_roles', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES'), $gDb, array(
-            'query' => 'SELECT rol_id, rol_name, cat_name
-                          FROM ' . TBL_ROLES . '
-                    INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
-                         WHERE rol_valid = true
-                           AND cat_type = \'ROL\'
-                           AND (cat_org_id = ? OR cat_org_id IS NULL)
-                      ORDER BY cat_sequence, rol_name',
-            'params' => array((int) $GLOBALS['gCurrentOrgId'])
-        ), array(
-            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['options']['menu_roles'] ?? array())))),
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC',
-            'multiselect' => true
         ));
         $form->addSubmitButton('adm_button_save_pdm_options', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 
@@ -488,16 +469,20 @@ final class PreferencesPresenter
     }
 
     /**
-     * Berechtigungen für Einstellungen und Antragsliste (nur Administratoren)
+     * Rollen und Berechtigungen an einer Stelle: Rollen des Antragsverfahrens, Genehmiger, Datenschutz,
+     * Zugriff auf die Einstellungen (nur Administratoren) und Sichtbarkeit des Menüeintrags.
+     * Rollen legt das Plugin nicht selbst an; es verlinkt auf Gruppen & Rollen von Admidio.
      */
-    public function createAccessForm(): string
+    public function createRolesForm(): string
     {
-        global $gL10n, $gCurrentOrgId, $gDb;
+        global $gL10n, $gCurrentOrgId, $gDb, $gCurrentUser;
 
-        $config = $this->pPreferences->config['access'];
-        $form = $this->newForm('access', 'Access');
+        $config = $this->pPreferences->config;
+        $isAdministrator = $gCurrentUser->isAdministrator();
+        $form = $this->newForm('roles', 'Roles');
 
-        $sql = array(
+        // alle Rollen der aktuellen Organisation, ohne Veranstaltungsrollen
+        $sqlAll = array(
             'query' => 'SELECT rol_id, rol_name, cat_name
                           FROM ' . TBL_ROLES . '
                     INNER JOIN ' . TBL_CATEGORIES . ' ON cat_id = rol_cat_id
@@ -507,24 +492,83 @@ final class PreferencesPresenter
                       ORDER BY cat_sequence, rol_name',
             'params' => array((int) $gCurrentOrgId)
         );
-        $form->addSelectBoxFromSql('access_preferences', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES'), $gDb, $sql, array(
-            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['preferences'] ?? array())))),
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC',
-            'multiselect' => true
-        ));
-        $form->addSelectBoxFromSql('access_applications', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS'), $gDb, $sql, array(
-            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['applications'] ?? array())))),
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC',
-            'multiselect' => true
-        ));
-        $form->addSelectBoxFromSql('access_privacy', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY'), $gDb, $sql, array(
-            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['privacy'] ?? array())))),
-            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY_DESC',
-            'multiselect' => true
-        ));
-        $form->addSubmitButton('adm_button_save_pdm_access', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
+        // für Antragsteller und Aufnahme zusätzlich keine Administratorrolle
+        $sqlApplication = $sqlAll;
+        $sqlApplication['query'] = str_replace('WHERE rol_valid = true', 'WHERE rol_valid = true
+                           AND rol_administrator = false', $sqlAll['query']);
 
-        return $this->renderForm($form, 'preferences.access.plugin.declarationofmembership.tpl');
+        $form->addSelectBoxFromSql('applicant_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE'), $gDb, $sqlApplication, array(
+            'defaultValue' => (int) $config['application']['applicant_role'] > 0 ? (int) $config['application']['applicant_role'] : '',
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_DESC'
+        ));
+        $form->addSelectBoxFromSql('member_role', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE'), $gDb, $sqlApplication, array(
+            'defaultValue' => (int) $config['application']['member_role'] > 0 ? (int) $config['application']['member_role'] : '',
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MEMBER_ROLE_DESC'
+        ));
+
+        if ($isAdministrator) {
+            $form->addSelectBoxFromSql('access_applications', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS'), $gDb, $sqlAll, array(
+                'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['applications'] ?? array())))),
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC',
+                'multiselect' => true
+            ));
+            $form->addSelectBoxFromSql('access_privacy', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY'), $gDb, $sqlAll, array(
+                'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['privacy'] ?? array())))),
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY_DESC',
+                'multiselect' => true
+            ));
+            $form->addSelectBoxFromSql('access_preferences', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES'), $gDb, $sqlAll, array(
+                'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['access']['preferences'] ?? array())))),
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PREFERENCES_DESC',
+                'multiselect' => true
+            ));
+        }
+
+        $form->addRadioButton('menu_visibility', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY'), array(
+            0 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO'),
+            1 => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS')
+        ), array(
+            'defaultValue' => (int) ($config['options']['menu_visibility'] ?? 0) === 1 ? 1 : 0,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC'
+        ));
+        $form->addSelectBoxFromSql('menu_roles', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES'), $gDb, $sqlAll, array(
+            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['options']['menu_roles'] ?? array())))),
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC',
+            'multiselect' => true
+        ));
+        $form->addSubmitButton('adm_button_save_pdm_roles', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
+
+        // Links zu Gruppen & Rollen von Admidio: nur für Benutzer mit dem Recht, Rollen zu verwalten.
+        // Admidio kehrt nach dem Speichern einer neuen Rolle über die Navigation zu dieser Seite zurück.
+        $roleLinks = '';
+        if ($gCurrentUser->isAdministratorRoles()) {
+            $rolesUrl = ADMIDIO_URL . FOLDER_MODULES . '/groups-roles/groups_roles.php';
+            $roleLinks = '<div class="d-flex flex-wrap column-gap-4">'
+                . '<a class="pdm-role-link link-primary d-inline-flex align-items-center py-2 small" href="' . SecurityUtils::encodeHTML($rolesUrl) . '">'
+                . '<i class="bi bi-people me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_MANAGE_ROLES') . '</a>'
+                . '<a class="pdm-role-link link-primary d-inline-flex align-items-center py-2 small" href="' . SecurityUtils::encodeHTML(SecurityUtils::encodeUrl($rolesUrl, array('mode' => 'edit'))) . '">'
+                . '<i class="bi bi-plus-circle me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE') . '</a>'
+                . '</div>';
+        }
+
+        return $this->renderForm($form, 'preferences.roles.plugin.declarationofmembership.tpl', array(
+            'pdmIsAdministrator' => $isAdministrator,
+            'pdmRoleLinks' => $roleLinks,
+            'pdmRoleLinksNote' => $roleLinks !== '' ? $gL10n->get('ORG_NOT_SAVED_SETTINGS_LOST') : '',
+            'pdmHeadingApplication' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION'),
+            'pdmHeadingAccess' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_ACCESS'),
+            'pdmHeadingMenu' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_MENU'),
+            'pdmApplicantRoleHint' => $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP', array(
+                $gL10n->get('SYS_GROUPS_ROLES'),
+                $gL10n->get('SYS_EDIT_ROLE'),
+                $gL10n->get('SYS_DEFAULT_ASSIGNMENT_REGISTRATION'),
+                $gL10n->get('SYS_PERMISSIONS'),
+                $gL10n->get('SYS_VIEW_ROLE_MEMBERSHIPS'),
+                $gL10n->get('SYS_VIEW_PROFILES_OF_ROLE_MEMBERS'),
+                $gL10n->get('SYS_NOBODY'),
+                $gL10n->get('SYS_LEADERS')
+            ))
+        ));
     }
 
     /**

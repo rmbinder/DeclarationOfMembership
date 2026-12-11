@@ -124,7 +124,7 @@ final class Erweiterung
     /**
      * Sichtbarkeit des eigenen Menüeintrags. Mit der Einstellung „Besucher ohne Anmeldung und berechtigte
      * Rollen“ sehen ihn nicht angemeldete Besucher (zum Antrag stellen), Administratoren, die Rollen unter
-     * „Berechtigungen“ (auch die Datenschutz-Rollen für das Löschprotokoll) und die zusätzlich gewählten Rollen – angemeldete Mitglieder sonst nicht. Ohne diese
+     * „Rollen und Berechtigungen“ (auch die Datenschutz-Rollen für das Löschprotokoll) und die zusätzlich gewählten Rollen – angemeldete Mitglieder sonst nicht. Ohne diese
      * Einstellung gelten die Rechte aus der Menüverwaltung von Admidio unverändert.
      */
     public static function menueintragSichtbar(bool $sichtbar, int $menuId, string $komponente): bool

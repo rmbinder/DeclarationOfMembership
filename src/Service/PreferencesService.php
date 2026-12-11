@@ -26,7 +26,7 @@ if (!defined('ADMIDIO_PATH')) {
 final class PreferencesService
 {
     /** Die Formulare der Einstellungen */
-    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Records', 'Access');
+    public const PANELS = array('DisplayedFields', 'RequiredFields', 'Application', 'Organization', 'Options', 'AutoreplyMail', 'Records', 'Roles');
 
     /**
      * Speichert die Eingaben eines Formulars der Einstellungen.
@@ -71,8 +71,6 @@ final class PreferencesService
                 if (isset($formData['captcha'])) {
                     $pPreferences->config['options']['captcha'] = $formData['captcha'] === SpamProtection::MODE_ALTCHA ? SpamProtection::MODE_ALTCHA : SpamProtection::MODE_ADMIDIO;
                 }
-                $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
-                $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
                 break;
 
             case 'Records':
@@ -87,24 +85,34 @@ final class PreferencesService
                 $pPreferences->config['emailnotification']['access_to_module'] = (int) ($formData['autoreplymail_active'] ?? 0) === 1 ? 1 : 0;
                 break;
 
-            case 'Access':
-                if (!$GLOBALS['gCurrentUser']->isAdministrator()) {
-                    throw new Exception('SYS_NO_RIGHTS');
-                }
-                $pPreferences->config['access']['preferences'] = self::roleIds($formData['access_preferences'] ?? array());
-                $pPreferences->config['access']['applications'] = self::roleIds($formData['access_applications'] ?? array());
-                $pPreferences->config['access']['privacy'] = self::roleIds($formData['access_privacy'] ?? array());
-                break;
-
-            case 'Application':
+            case 'Roles':
+                // Rollen des Antragsverfahrens
                 $config = &$pPreferences->config['application'];
-                $config['enabled'] = (int) ($formData['application_active'] ?? 0) === 1 ? 1 : 0;
                 if (isset($formData['applicant_role'])) {
                     $config['applicant_role'] = (int) $formData['applicant_role'];
                 }
                 if (isset($formData['member_role'])) {
                     $config['member_role'] = (int) $formData['member_role'];
                 }
+                unset($config);
+                self::checkApplicationRoles($pPreferences);
+
+                // Genehmiger, Datenschutz und Zugriff auf die Einstellungen: nur Administratoren
+                // (die Felder werden anderen Benutzern gar nicht angeboten)
+                if ($GLOBALS['gCurrentUser']->isAdministrator()) {
+                    $pPreferences->config['access']['applications'] = self::roleIds($formData['access_applications'] ?? array());
+                    $pPreferences->config['access']['privacy'] = self::roleIds($formData['access_privacy'] ?? array());
+                    $pPreferences->config['access']['preferences'] = self::roleIds($formData['access_preferences'] ?? array());
+                }
+
+                // Sichtbarkeit des Menüeintrags
+                $pPreferences->config['options']['menu_visibility'] = (int) ($formData['menu_visibility'] ?? 0) === 1 ? 1 : 0;
+                $pPreferences->config['options']['menu_roles'] = self::roleIds($formData['menu_roles'] ?? array());
+                break;
+
+            case 'Application':
+                $config = &$pPreferences->config['application'];
+                $config['enabled'] = (int) ($formData['application_active'] ?? 0) === 1 ? 1 : 0;
                 if (isset($formData['optin'])) {
                     $config['optin'] = (int) $formData['optin'] === 1 ? 1 : 0;
                 }
@@ -120,21 +128,8 @@ final class PreferencesService
                 if (isset($formData['resolution'])) {
                     $config['resolution'] = (int) $formData['resolution'] === 1 ? 1 : 0;
                 }
-                // die Antragsteller-Rolle muss eine eigene Rolle nur für Antragsteller sein (siehe getApplicantRoleErrors())
-                $roleErrors = (new ApplicationService($pPreferences))->getApplicantRoleErrors();
-                if (count($roleErrors) > 0) {
-                    throw new Exception($roleErrors[0]);
-                }
-                if ($config['enabled']) {
-                    $roleIds = array((int) $config['applicant_role'], (int) $config['member_role']);
-                    if (in_array(0, $roleIds, true)) {
-                        throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES');
-                    }
-                    if ($roleIds[0] === $roleIds[1]) {
-                        throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
-                    }
-                }
                 unset($config);
+                self::checkApplicationRoles($pPreferences);
                 break;
 
             case 'DisplayedFields':
@@ -193,6 +188,30 @@ final class PreferencesService
 
         $pPreferences->save();
         return $gL10n->get('SYS_SAVE_DATA');
+    }
+
+    /**
+     * Prüft die Rollen des Antragsverfahrens: eigene Rolle für Antragsteller (siehe getApplicantRoleErrors())
+     * und bei eingeschaltetem Verfahren zwei verschiedene, gewählte Rollen
+     *
+     * @throws Exception
+     */
+    private static function checkApplicationRoles(ConfigTable $pPreferences): void
+    {
+        $roleErrors = (new ApplicationService($pPreferences))->getApplicantRoleErrors();
+        if (count($roleErrors) > 0) {
+            throw new Exception($roleErrors[0]);
+        }
+        $config = $pPreferences->config['application'];
+        if ($config['enabled']) {
+            $roleIds = array((int) $config['applicant_role'], (int) $config['member_role']);
+            if (in_array(0, $roleIds, true)) {
+                throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES');
+            }
+            if ($roleIds[0] === $roleIds[1]) {
+                throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
+            }
+        }
     }
 
     /**

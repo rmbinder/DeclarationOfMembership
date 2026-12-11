@@ -78,7 +78,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_MISSING">"#VAR1#" ist nicht festgelegt oder die Rolle existiert nicht mehr.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLE_ADMINISTRATOR">Für "#VAR1#" darf nicht die Administratorrolle verwendet werden.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL">Die Rolle für Antragsteller und die Rolle bei Aufnahme müssen verschieden sein.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Bitte wählen Sie die Rolle für Antragsteller und die Rolle bei Aufnahme aus.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_SELECT_ROLES">Bitte wähle unter „Rollen und Berechtigungen“ die Rolle für Antragsteller und die Rolle bei Aufnahme aus und speichere sie, bevor du das Antragsverfahren einschaltest.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_EMAIL">Für die Bestätigung per E-Mail muss das Feld "#VAR1#" in der Beitrittserklärung angezeigt werden und ein Pflichtfeld sein.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL">Die E-Mail mit dem Bestätigungslink konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal oder wenden Sie sich an den Vorstand.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAIL_NOT_SENT">Die E-Mail an #VAR1# konnte nicht gesendet werden.</string>
@@ -129,7 +129,6 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LONG_OPEN">seit über 3 Monaten offen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETE_REFUSED_WARNING">Abgelehnte Antragsteller bleiben mit allen Angaben aus dem Antrag (ggf. auch der IBAN) gespeichert. Nach der DSGVO müssen nicht mehr benötigte Daten gelöscht werden: Bitte löschen Sie solche Kontakte regelmäßig selbst.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_IBAN_INVALID">Die eingegebene IBAN im Feld #VAR1_BOLD# ist nicht gültig (Prüfziffer stimmt nicht). Bitte prüfen Sie die Eingabe auf Tippfehler.</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACCESS">Berechtigungen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ACTIONS">Aktionen</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOGIN_NAME_DESC">Zeigt im Formular das Feld „Anmeldename“ an. Ist es aktiv, steht der automatische Anmeldename nicht zur Verfügung.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_NO_FIELDS">Es sind noch keine Profilfelder für die Beitrittserklärung ausgewählt. Wählen Sie sie in den Einstellungen unter „Anzeigefelder“ aus.</string>
@@ -138,7 +137,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY">Menüeintrag anzeigen für</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_ADMIDIO">wie in der Menüverwaltung eingestellt</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_GUESTS">Besucher ohne Anmeldung und berechtigte Rollen</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">„Besucher ohne Anmeldung und berechtigte Rollen“: Nicht angemeldete Besucher sehen den Menüeintrag, um einen Antrag zu stellen. Angemeldet sehen ihn nur Administratoren, die Rollen unter „Berechtigungen“ und die unten gewählten Rollen. Die Rollen unter „Sichtbar für“ in der Menüverwaltung gelten dann nicht. Der Link zum Formular funktioniert weiterhin für alle.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_VISIBILITY_DESC">„Besucher ohne Anmeldung und berechtigte Rollen“: Nicht angemeldete Besucher sehen den Menüeintrag, um einen Antrag zu stellen. Angemeldet sehen ihn nur Administratoren, die Rollen für Antragsliste, Datenschutz und Einstellungen (oben) und die unten gewählten Rollen. Die Rollen unter „Sichtbar für“ in der Menüverwaltung gelten dann nicht. Der Link zum Formular funktioniert weiterhin für alle.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES">Menüeintrag zusätzlich für</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MENU_ROLES_DESC">Weitere Rollen, die den Menüeintrag sehen, wenn oben „Besucher ohne Anmeldung und berechtigte Rollen“ gewählt ist (z. B. Vorstand).</string>
     <!-- Bezeichnungen von Profilfeldern und Kategorien, die mit diesen Schlüsseln angelegt wurden -->
@@ -202,7 +201,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_STATUS_DELETED">Unbestätigt gelöscht</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_ON">unterschrieben am #VAR1#</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_ENTERED_BY">erfasst von #VAR1#</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS">Papieranträge und Löschfristen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS">Papieranträge, Löschfristen und Protokoll</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RECORDS_DESC">Die Fristen gelten zentral für alle Anträge dieser Organisation. Der Verein legt sie selbst fest (z. B. nach Satzung, Datenschutzkonzept und Aufbewahrungspflichten) und stimmt sie im Zweifel mit dem Verband oder dem Datenschutzbeauftragten ab. Die automatische Bereinigung löscht nur den Eintrag im Archiv und das Dokument, nie den Kontakt.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB">Größte Datei (MB)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_MAX_UPLOAD_MB_DESC">Obergrenze für den eingescannten Papierantrag. Der Server erlaubt höchstens #VAR1# MB (upload_max_filesize und post_max_size).</string>
@@ -218,7 +217,7 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE">Beschluss vom</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_RESOLUTION_DATE_FUTURE">Das Datum des Vorstandsbeschlusses darf nicht in der Zukunft liegen.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG">Löschprotokoll</string>
-    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC">Alle Löschungen von Antragsdaten, ohne Namen und E-Mail-Adressen. Einsehbar für Administratoren und die Datenschutz-Rollen unter „Berechtigungen“.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC">Alle Löschungen von Antragsdaten, ohne Namen und E-Mail-Adressen. Einsehbar für Administratoren und die Datenschutz-Rollen unter „Rollen und Berechtigungen“.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_PAGE_DESC">Alle Löschungen von Antragsdaten dieser Organisation, automatisch und von Hand. Das Protokoll enthält keine personenbezogenen Daten der Antragsteller; die Nummer ist die laufende Nummer des Antrags im Archiv. Einträge werden nach #VAR1# Jahren automatisch gelöscht. Angezeigt werden die neuesten 500 Einträge, der CSV-Export enthält alle.</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS">Aufbewahrung Löschprotokoll (Jahre)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS_DESC">Wie lange Einträge im Löschprotokoll bleiben, bevor sie automatisch gelöscht werden. Vorgabe: 3.</string>
@@ -247,4 +246,14 @@
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_DAILY">automatisch (Seitenaufruf)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_LIST">automatisch (Antragsliste)</string>
     <string name="PLG_DECLARATION_OF_MEMBERSHIP_LOG_TRIGGER_MAINTENANCE">Wartungsaufgabe (maintenance:run)</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_PREF_GROUP_FORM">Formular und Felder</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_FORM_OPTIONS">Optionen des Formulars</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS">Rollen und Berechtigungen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_PERMISSIONS_DESC">Alle Rollen des Plugins an einer Stelle. Rollen legt das Plugin nicht selbst an; lege sie unter Gruppen &amp; Rollen von Admidio an und wähle sie hier aus.</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_APPLICATION">Antragsteller und Aufnahme</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_ACCESS">Genehmiger, Datenschutz und Einstellungen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_ROLES_HEADING_MENU">Menüeintrag</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_MANAGE_ROLES">Rollen verwalten</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_CREATE_ROLE">Neue Rolle anlegen</string>
+    <string name="PLG_DECLARATION_OF_MEMBERSHIP_APPLICANT_ROLE_SETUP">Die Rolle für Antragsteller ist eine eigene, leere Rolle (z. B. „Antragsteller“). In #VAR1# → #VAR2#: „#VAR3#“ ausschalten (Admidio verlangt diesen Schalter bei mindestens einer anderen Rolle, z. B. „Mitglied“), unter „#VAR4#“ keine Rechte anhaken, „#VAR5#“ und „#VAR6#“ auf „#VAR7#“ oder „#VAR8#“ stellen, damit Antragsteller sich nicht gegenseitig sehen. Keine Mitglieder von Hand eintragen; das macht das Plugin.</string>
 </resources>

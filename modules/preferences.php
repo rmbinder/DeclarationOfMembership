@@ -4,7 +4,7 @@
  * Beitrittserklärung – Einstellungen
  *
  * Administratoren finden die Einstellungen unter Einstellungen → Erweiterungen. Diese Seite zeigt
- * dieselben Karten für Rollen, die unter „Berechtigungen“ freigegeben sind, und speichert die
+ * dieselben Karten für Rollen, die unter „Rollen und Berechtigungen“ freigegeben sind, und speichert die
  * Formulare beider Wege.
  *
  * @copyright The Admidio Team
