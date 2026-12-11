@@ -20,6 +20,7 @@
 use Admidio\Infrastructure\Utils\FileSystemUtils;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\DeletionLogService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 if (!defined('ADMIDIO_PATH')) {
@@ -28,5 +29,6 @@ if (!defined('ADMIDIO_PATH')) {
 
 ApplicationService::dropTable();
 RecordService::dropTable();
+DeletionLogService::dropTable();
 
 FileSystemUtils::deleteDirectoryIfExists(ADMIDIO_PATH . FOLDER_DATA . '/' . Helper::PLUGIN_ID, true);

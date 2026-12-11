@@ -176,4 +176,12 @@ final class UpdateStepsCode
     {
         RecordService::addResolutionColumn();
     }
+
+    /**
+     * Ab 4.0.0-beta.3: legt die Tabelle für das Löschprotokoll an, falls sie fehlt. Vorhandene Daten bleiben unverändert.
+     */
+    public static function updateStep60LoeschprotokollAnlegen(): void
+    {
+        DeletionLogService::createTable();
+    }
 }

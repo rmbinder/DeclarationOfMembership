@@ -80,6 +80,7 @@ final class PreferencesService
                 $pPreferences->config['records']['max_upload_mb'] = (string) min($phpLimitMb, max(1, (int) ($formData['max_upload_mb'] ?? RecordService::DEFAULT_MAX_UPLOAD_MB)));
                 $pPreferences->config['records']['accepted_years'] = (string) min(30, max(0, (int) ($formData['accepted_years'] ?? RecordService::DEFAULT_ACCEPTED_YEARS)));
                 $pPreferences->config['records']['refused_months'] = (string) min(120, max(0, (int) ($formData['refused_months'] ?? RecordService::DEFAULT_REFUSED_MONTHS)));
+                $pPreferences->config['records']['log_years'] = (string) min(30, max(1, (int) ($formData['log_years'] ?? DeletionLogService::DEFAULT_LOG_YEARS)));
                 break;
 
             case 'AutoreplyMail':
@@ -92,6 +93,7 @@ final class PreferencesService
                 }
                 $pPreferences->config['access']['preferences'] = self::roleIds($formData['access_preferences'] ?? array());
                 $pPreferences->config['access']['applications'] = self::roleIds($formData['access_applications'] ?? array());
+                $pPreferences->config['access']['privacy'] = self::roleIds($formData['access_privacy'] ?? array());
                 break;
 
             case 'Application':

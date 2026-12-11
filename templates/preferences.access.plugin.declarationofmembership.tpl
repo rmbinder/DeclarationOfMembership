@@ -4,6 +4,7 @@
     {include 'sys-template-parts/form.input.tpl' data=$elements['adm_csrf_token']}
     {include 'sys-template-parts/form.select.tpl' data=$elements['access_preferences']}
     {include 'sys-template-parts/form.select.tpl' data=$elements['access_applications']}
+    {include 'sys-template-parts/form.select.tpl' data=$elements['access_privacy']}
     {include 'sys-template-parts/form.button.tpl' data=$elements['adm_button_save_pdm_access']}
     <div class="form-alert" style="display: none;">&nbsp;</div>
 </form>

@@ -153,6 +153,31 @@ final class Helper
     }
 
     /**
+     * Darf der Benutzer das Löschprotokoll lesen und exportieren?
+     * Administratoren immer, sonst nur Mitglieder der unter „Berechtigungen“ gewählten Datenschutz-Rollen.
+     * Die Rollen mit Zugriff auf die Einstellungen oder die Antragsliste dürfen es nicht automatisch.
+     */
+    public static function isUserAuthorizedForDeletionLog(?ConfigTable $pPreferences = null): bool
+    {
+        global $gCurrentUser, $gValidLogin;
+
+        if (!$gValidLogin) {
+            return false;
+        }
+        if ($gCurrentUser->isAdministrator()) {
+            return true;
+        }
+
+        $pPreferences ??= self::config();
+        foreach ((array) ($pPreferences->config['access']['privacy'] ?? array()) as $roleId) {
+            if ((int) $roleId > 0 && $gCurrentUser->isMemberOfRole((int) $roleId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Wandelt die Auszeichnungen der Einleitungs-, Schluss- und Infotexte in HTML um:
      * ##URL#Text## → Link, $$ … %% → fett, §§ → Zeilenumbruch.
      * Links sind nur mit http(s), mailto oder relativen Adressen erlaubt.

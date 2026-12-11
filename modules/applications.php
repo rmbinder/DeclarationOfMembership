@@ -33,6 +33,8 @@ use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Erweiterung;
+use AdmidioPlugin\DeclarationOfMembership\Service\DeletionLogService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 try {
@@ -123,11 +125,14 @@ try {
     // ************************************************************************
 
     // abgelaufene, nicht bestätigte Anträge entfernen
+    // abgelaufene unbestätigte Anträge, Einträge und Dokumente mit abgelaufener Löschfrist entfernen
     if ($applicationService->isEnabled()) {
-        $applicationService->deleteExpiredApplications();
+        Erweiterung::bereinigen(DeletionLogService::TRIGGER_LIST);
+    } else {
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_LIST);
+        RecordService::cleanup();
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
     }
-    // Einträge und Dokumente mit abgelaufener Löschfrist entfernen
-    RecordService::cleanup();
 
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS');
     $gNavigation->addUrl(CURRENT_URL, $headline);
@@ -138,6 +143,9 @@ try {
     $isReady = $applicationService->isEnabled() && count($applicationService->getConfigurationErrors()) === 0;
     if ($isReady) {
         $page->addPageFunctionsMenuItem('menu_item_pdm_paper', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW'), Helper::url('index.php', array('mode' => 'paper')), 'bi-file-earmark-plus');
+    }
+    if (Helper::isUserAuthorizedForDeletionLog($pPreferences)) {
+        $page->addPageFunctionsMenuItem('menu_item_pdm_deletion_log', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG'), Helper::url('deletion_log.php'), 'bi-journal-x');
     }
     $page->addPageFunctionsMenuItem('menu_item_pdm_form', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ONLINE_FORM'), Helper::url('index.php', array('mode' => 'form')), Helper::ICON);
     $page->addTemplateFolder(Helper::templateDir());

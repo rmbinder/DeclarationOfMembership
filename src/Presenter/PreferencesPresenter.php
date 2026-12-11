@@ -25,6 +25,7 @@ use Admidio\UI\Presenter\PagePresenter;
 use AdmidioPlugin\DeclarationOfMembership\Config\ConfigTable;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\DeletionLogService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 if (!defined('ADMIDIO_PATH')) {
@@ -443,6 +444,20 @@ final class PreferencesPresenter
                 'property' => FormPresenter::FIELD_REQUIRED,
                 'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_RETENTION_REFUSED_DESC'
             ));
+        $form->addInput('log_years', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS'),
+            (string) max(1, (int) ($config['log_years'] ?? DeletionLogService::DEFAULT_LOG_YEARS)), array(
+                'type' => 'number',
+                'minNumber' => 1,
+                'maxNumber' => 30,
+                'step' => 1,
+                'property' => FormPresenter::FIELD_REQUIRED,
+                'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_LOG_YEARS_DESC'
+            ));
+        if (Helper::isUserAuthorizedForDeletionLog($this->pPreferences)) {
+            $html = '<a class="btn btn-outline-secondary" href="' . SecurityUtils::encodeHTML(Helper::url('deletion_log.php')) . '">'
+                . '<i class="bi bi-journal-x me-1" aria-hidden="true"></i>' . $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG') . '</a>';
+            $form->addCustomContent('deletion_log_link', '', $html, array('helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_DELETION_LOG_DESC'));
+        }
         $form->addSubmitButton('adm_button_save_pdm_records', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));
 
         return $this->renderForm($form, 'preferences.records.plugin.declarationofmembership.tpl');
@@ -500,6 +515,11 @@ final class PreferencesPresenter
         $form->addSelectBoxFromSql('access_applications', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS'), $gDb, $sql, array(
             'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['applications'] ?? array())))),
             'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_APPLICATIONS_DESC',
+            'multiselect' => true
+        ));
+        $form->addSelectBoxFromSql('access_privacy', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY'), $gDb, $sql, array(
+            'defaultValue' => array_values(array_filter(array_map('intval', (array) ($config['privacy'] ?? array())))),
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_ACCESS_PRIVACY_DESC',
             'multiselect' => true
         ));
         $form->addSubmitButton('adm_button_save_pdm_access', $gL10n->get('SYS_SAVE'), array('icon' => 'bi-check-lg', 'class' => 'offset-sm-3'));

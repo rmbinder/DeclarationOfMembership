@@ -16,6 +16,7 @@ use Admidio\Infrastructure\Plugins\Plugin;
 use Admidio\Infrastructure\Plugins\PluginPanel;
 use AdmidioPlugin\DeclarationOfMembership\Presenter\PreferencesPresenter;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\DeletionLogService;
 use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
 
 if (!defined('ADMIDIO_PATH')) {
@@ -70,13 +71,31 @@ final class Erweiterung
                 @file_put_contents($ordner . '/.htaccess', "Require all denied\n");
             }
             @touch($markierung);
-            (new ApplicationService(Helper::config()))->deleteExpiredApplications();
-            // Einträge und Dokumente, deren Löschfrist abgelaufen ist (alle Organisationen)
-            RecordService::cleanup();
+            self::bereinigen(DeletionLogService::TRIGGER_DAILY);
         } catch (\Throwable $e) {
             if (isset($GLOBALS['gLogger'])) {
                 $GLOBALS['gLogger']->warning('DeclarationOfMembership: expired applications could not be deleted: ' . $e->getMessage());
             }
+        }
+    }
+
+    /**
+     * Bereinigung: abgelaufene unbestätigte Anträge, Einträge und Dokumente mit abgelaufener Löschfrist (alle
+     * Organisationen) und alte Einträge des Löschprotokolls. Aufgerufen täglich beim ersten Seitenaufruf, beim
+     * Öffnen der Antragsliste und von der Wartungsaufgabe declarationofmembership:cleanup (maintenance:run).
+     *
+     * @param string $ausloeser Auslöser für das Löschprotokoll (DeletionLogService::TRIGGER_…)
+     * @return int Zahl der gelöschten Anträge und Einträge
+     * @throws \Admidio\Infrastructure\Exception
+     */
+    public static function bereinigen(string $ausloeser): int
+    {
+        DeletionLogService::setTrigger($ausloeser);
+        try {
+            $anzahl = (new ApplicationService(Helper::config()))->deleteExpiredApplications();
+            return $anzahl + RecordService::cleanup();
+        } finally {
+            DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
         }
     }
 
@@ -105,7 +124,7 @@ final class Erweiterung
     /**
      * Sichtbarkeit des eigenen Menüeintrags. Mit der Einstellung „Besucher ohne Anmeldung und berechtigte
      * Rollen“ sehen ihn nicht angemeldete Besucher (zum Antrag stellen), Administratoren, die Rollen unter
-     * „Berechtigungen“ und die zusätzlich gewählten Rollen – angemeldete Mitglieder sonst nicht. Ohne diese
+     * „Berechtigungen“ (auch die Datenschutz-Rollen für das Löschprotokoll) und die zusätzlich gewählten Rollen – angemeldete Mitglieder sonst nicht. Ohne diese
      * Einstellung gelten die Rechte aus der Menüverwaltung von Admidio unverändert.
      */
     public static function menueintragSichtbar(bool $sichtbar, int $menuId, string $komponente): bool
@@ -124,7 +143,8 @@ final class Erweiterung
             if (!$gValidLogin) {
                 return true;
             }
-            if (Helper::isUserAuthorizedForPreferences($config) || ApplicationService::isUserAuthorizedForApplications($config)) {
+            if (Helper::isUserAuthorizedForPreferences($config) || ApplicationService::isUserAuthorizedForApplications($config)
+                || Helper::isUserAuthorizedForDeletionLog($config)) {
                 return true;
             }
             foreach ((array) ($config->config['options']['menu_roles'] ?? array()) as $rolId) {

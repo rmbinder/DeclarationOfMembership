@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- DeclarationOfMembership 4.0: Tabellen anlegen, Konfiguration ergänzen, vorhandenen Menüeintrag übernehmen, fehlende Antragstabelle anlegen (Update von 4.0.0-beta.1), Tabellen für die Obergrenze und den Verlauf der Anträge anlegen, Spalte für das Beschlussdatum ergänzen (ab 4.0.0-beta.3). -->
+<!-- DeclarationOfMembership 4.0: Tabellen anlegen, Konfiguration ergänzen, vorhandenen Menüeintrag übernehmen, fehlende Antragstabelle anlegen (Update von 4.0.0-beta.1), Tabellen für die Obergrenze und den Verlauf der Anträge anlegen, Spalte für das Beschlussdatum ergänzen, Löschprotokoll anlegen (ab 4.0.0-beta.3). -->
 <update>
     <step id="10">UpdateStepsCode::updateStep10TabellenAnlegen</step>
     <step id="20">UpdateStepsCode::updateStep20KonfigurationErgaenzen</step>
@@ -8,5 +8,6 @@
     <step id="40">UpdateStepsCode::updateStep40ObergrenzeTabelleAnlegen</step>
     <step id="50">UpdateStepsCode::updateStep50VerlaufTabelleAnlegen</step>
     <step id="55">UpdateStepsCode::updateStep55BeschlussdatumErgaenzen</step>
+    <step id="60">UpdateStepsCode::updateStep60LoeschprotokollAnlegen</step>
     <step>stop</step>
 </update>

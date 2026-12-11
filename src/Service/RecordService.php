@@ -305,6 +305,26 @@ final class RecordService
     }
 
     /**
+     * Neuester Eintrag eines Antragstellers mit einem bestimmten Status
+     *
+     * @return array<string,mixed>|null
+     * @throws Exception
+     */
+    public static function getLatestByUser(int $usrId, string $status): ?array
+    {
+        global $gDb;
+
+        if (!self::isAvailable()) {
+            return null;
+        }
+        $row = $gDb->queryPrepared(
+            'SELECT * FROM ' . self::getTableName() . ' WHERE pdr_usr_id = ? AND pdr_status = ? ORDER BY pdr_id DESC',
+            array($usrId, $status)
+        )->fetch();
+        return $row === false ? null : $row;
+    }
+
+    /**
      * Eintrag der aktuellen Organisation über seine UUID
      *
      * @return array<string,mixed>|null
@@ -535,20 +555,32 @@ final class RecordService
             foreach ($rows as $row) {
                 $status = (string) $row['pdr_status'];
                 $userExists = $row['existing_usr_id'] !== null;
-                $delete = false;
+                $reason = null;
+                $period = null;
                 if (!$userExists && ($status === self::STATUS_OPEN || $status === self::STATUS_ACCEPTED)) {
                     // Kontakt wurde in Admidio gelöscht
-                    $delete = true;
+                    $reason = DeletionLogService::REASON_CONTACT_DELETED;
                 } else {
                     $date = self::deletionDate($row, $acceptedYears, $refusedMonths, $memberRoleId);
-                    $delete = $date !== null && $date <= DATE_NOW;
+                    if ($date !== null && $date <= DATE_NOW) {
+                        if ($status === self::STATUS_ACCEPTED) {
+                            $reason = DeletionLogService::REASON_PERIOD_ACCEPTED;
+                            $period = $acceptedYears . 'Y';
+                        } else {
+                            $reason = DeletionLogService::REASON_PERIOD_REFUSED;
+                            $period = $refusedMonths . 'M';
+                        }
+                    }
                 }
-                if ($delete) {
+                if ($reason !== null) {
+                    DeletionLogService::logRecord($row, $reason, $period, $row['pdr_file'] !== null);
                     self::deleteRecord((int) $row['pdr_id'], $row['pdr_file'] !== null ? (string) $row['pdr_file'] : null);
                     ++$deleted;
                 }
             }
         }
+        // Einträge des Löschprotokolls nach dessen eigener Frist
+        DeletionLogService::prune();
         return $deleted;
     }
 

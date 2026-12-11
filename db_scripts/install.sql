@@ -71,3 +71,24 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
 ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
+
+/* Löschprotokoll: Löschungen von Antragsdaten ohne personenbezogene Daten der Antragsteller, ab 4.0.0-beta.3 */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_deletion_log
+(
+    pdl_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
+    pdl_org_id              integer unsigned    NOT NULL,
+    pdl_timestamp           timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP,
+    pdl_record_id           integer unsigned    NULL        DEFAULT NULL,
+    pdl_status              varchar(20)         NOT NULL,
+    pdl_received            varchar(7)          NULL        DEFAULT NULL,
+    pdl_decided             varchar(7)          NULL        DEFAULT NULL,
+    pdl_reason              varchar(30)         NOT NULL,
+    pdl_period              varchar(10)         NULL        DEFAULT NULL,
+    pdl_paper               boolean             NOT NULL    DEFAULT false,
+    pdl_document            boolean             NOT NULL    DEFAULT false,
+    pdl_trigger             varchar(20)         NOT NULL,
+    PRIMARY KEY (pdl_id)
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;

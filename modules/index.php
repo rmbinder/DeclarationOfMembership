@@ -8,7 +8,8 @@
  *
  * Parameters:
  *
- * mode : (leer)  - Besucher: Formular; angemeldete Genehmiger (Antragsverfahren aktiv): weiter zur Antragsliste
+ * mode : (leer)  - Besucher: Formular; angemeldete Genehmiger (Antragsverfahren aktiv): weiter zur Antragsliste;
+ *                  Datenschutz-Rollen ohne weitere Rechte: weiter zum Löschprotokoll
  *        form    - Formular immer anzeigen (z. B. zur Kontrolle durch Genehmiger)
  *        paper   - unterschriebenen Papierantrag erfassen (nur Genehmiger)
  *
@@ -47,6 +48,11 @@ try {
     // angemeldete Genehmiger landen über den Menüeintrag bei der Antragsliste
     if ($getMode === '' && $isApprover) {
         admRedirect(Helper::url('applications.php'));
+        // => EXIT
+    }
+    // Datenschutz-Rollen (ohne Genehmiger- oder Administratorrechte) landen beim Löschprotokoll
+    if ($getMode === '' && $gValidLogin && !$gCurrentUser->isAdministrator() && Helper::isUserAuthorizedForDeletionLog($pPreferences)) {
+        admRedirect(Helper::url('deletion_log.php'));
         // => EXIT
     }
     // Papieranträge erfassen nur Genehmiger

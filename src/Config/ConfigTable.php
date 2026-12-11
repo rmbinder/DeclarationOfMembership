@@ -106,6 +106,8 @@ class ConfigTable
         $config['access']['preferences'] = array();
         // Rollen mit Zugriff auf die Antragsliste; sie werden auch über neue Anträge benachrichtigt
         $config['access']['applications'] = array();
+        // Datenschutz-Rollen: dürfen nur das Löschprotokoll lesen und exportieren (Administratoren dürfen immer)
+        $config['access']['privacy'] = array();
 
         $config['emailnotification'] = array(
             'access_to_module' => '0',
@@ -131,7 +133,9 @@ class ConfigTable
         $config['records'] = array(
             'max_upload_mb' => '5',
             'accepted_years' => '3',
-            'refused_months' => '3'
+            'refused_months' => '3',
+            // Aufbewahrung des Löschprotokolls in Jahren
+            'log_years' => '3'
         );
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)

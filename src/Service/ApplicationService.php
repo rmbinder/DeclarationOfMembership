@@ -356,7 +356,12 @@ class ApplicationService
         global $gDb, $gProfileFields, $gCurrentOrgId;
 
         // abgelaufene Anträge vorher entfernen, damit ein abgelaufener Link nicht mehr funktioniert
-        $this->deleteExpiredApplications();
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_DAILY);
+        try {
+            $this->deleteExpiredApplications();
+        } finally {
+            DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
+        }
 
         $user = new User($gDb, $gProfileFields);
         if ($userUuid === '' || !$user->readDataByUuid($userUuid)) {
@@ -397,7 +402,12 @@ class ApplicationService
         global $gDb, $gProfileFields, $gCurrentOrgId;
 
         // abgelaufene Anträge vorher entfernen, damit ein abgelaufener Link nicht mehr funktioniert
-        $this->deleteExpiredApplications();
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_DAILY);
+        try {
+            $this->deleteExpiredApplications();
+        } finally {
+            DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
+        }
 
         $user = new User($gDb, $gProfileFields);
         if ($userUuid === '' || $token === '' || !$user->readDataByUuid($userUuid)) {
@@ -514,6 +524,13 @@ class ApplicationService
         RecordService::decide((int) $user->getValue('usr_id'), RecordService::STATUS_REFUSED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
 
         if (!empty($this->pPreferences->config['application']['delete_refused'])) {
+            // Löschprotokoll: der Kontakt wird gelöscht; Eintrag und Dokument im Verlauf bleiben bis zur Löschfrist
+            $record = RecordService::getLatestByUser((int) $user->getValue('usr_id'), RecordService::STATUS_REFUSED);
+            if ($record !== null) {
+                DeletionLogService::logRecord($record, DeletionLogService::REASON_REFUSED);
+            } else {
+                DeletionLogService::log((int) $GLOBALS['gCurrentOrgId'], null, RecordService::STATUS_REFUSED, null, DATETIME_NOW, DeletionLogService::REASON_REFUSED);
+            }
             $user->delete();
         } else {
             $this->removeFromApplicantRole((int) $user->getValue('usr_id'));
@@ -695,7 +712,7 @@ class ApplicationService
         $userIds = $gDb->queryPrepared($sql, array($limit))->fetchAll(\PDO::FETCH_COLUMN);
 
         foreach ($userIds as $usrId) {
-            self::deleteUnconfirmedUser((int) $usrId);
+            self::deleteUnconfirmedUser((int) $usrId, true, DeletionLogService::REASON_UNCONFIRMED_EXPIRED);
         }
 
         return count($userIds);
@@ -708,10 +725,11 @@ class ApplicationService
      * @param int $usrId
      * @param bool $record im Verlauf als gelöscht vermerken (nicht beim Entfernen des Plugins oder wenn der Antrag
      *                     wegen einer nicht gesendeten Bestätigungsmail gar nicht zustande kam)
+     * @param string $reason Grund für das Löschprotokoll (von Hand gelöscht oder Link abgelaufen)
      * @return void
      * @throws Exception
      */
-    private static function deleteUnconfirmedUser(int $usrId, bool $record = true): void
+    private static function deleteUnconfirmedUser(int $usrId, bool $record = true, string $reason = DeletionLogService::REASON_UNCONFIRMED_DELETED): void
     {
         global $gDb, $gProfileFields;
 
@@ -721,6 +739,13 @@ class ApplicationService
         if ((int) $user->getValue('usr_id') > 0 && !$user->getValue('usr_valid')) {
             if ($record) {
                 RecordService::decide($usrId, RecordService::STATUS_DELETED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+                // Löschprotokoll: der unbestätigte Kontakt wird gelöscht
+                $entry = RecordService::getLatestByUser($usrId, RecordService::STATUS_DELETED);
+                if ($entry !== null) {
+                    DeletionLogService::logRecord($entry, $reason);
+                } else {
+                    DeletionLogService::log((int) $GLOBALS['gCurrentOrgId'], null, RecordService::STATUS_DELETED, null, DATETIME_NOW, $reason);
+                }
             }
             $user->delete();
         } elseif ($record) {
