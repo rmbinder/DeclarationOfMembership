@@ -6,6 +6,13 @@
  * Aufruf: plugins/declarationofmembership/modules/index.php (Menüeintrag, den Admidio beim
  * Installieren anlegt). Die Seite ist auch ohne Anmeldung erreichbar.
  *
+ * Parameters:
+ *
+ * mode : (leer)  - Besucher: Formular; angemeldete Genehmiger (Antragsverfahren aktiv): weiter zur Antragsliste;
+ *                  Datenschutz-Rollen ohne weitere Rechte: weiter zum Löschprotokoll
+ *        form    - Formular immer anzeigen (z. B. zur Kontrolle durch Genehmiger)
+ *        paper   - unterschriebenen Papierantrag erfassen (nur Genehmiger)
+ *
  * @copyright The Admidio Team
  * @see https://www.admidio.org/
  * @license https://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2.0 only
@@ -17,7 +24,10 @@ use Admidio\UI\Presenter\FormPresenter;
 use Admidio\UI\Presenter\PagePresenter;
 use Admidio\Users\Entity\User;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
+use Admidio\Infrastructure\Exception;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
+use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
+use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -32,10 +42,32 @@ try {
     $user = new User($gDb, $gProfileFields);
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME');
 
+    $getMode = admFuncVariableIsValid($_GET, 'mode', 'string', array('defaultValue' => '', 'validValues' => array('', 'form', 'paper')));
+    $isApprover = $applicationService->isEnabled() && ApplicationService::isUserAuthorizedForApplications($pPreferences);
+
+    // angemeldete Genehmiger landen über den Menüeintrag bei der Antragsliste
+    if ($getMode === '' && $isApprover) {
+        admRedirect(Helper::url('applications.php'));
+        // => EXIT
+    }
+    // Datenschutz-Rollen (ohne Genehmiger- oder Administratorrechte) landen beim Löschprotokoll
+    if ($getMode === '' && $gValidLogin && !$gCurrentUser->isAdministrator() && Helper::isUserAuthorizedForDeletionLog($pPreferences)) {
+        admRedirect(Helper::url('deletion_log.php'));
+        // => EXIT
+    }
+    // Papieranträge erfassen nur Genehmiger
+    $paperMode = $getMode === 'paper';
+    if ($paperMode && !$isApprover) {
+        throw new Exception('SYS_NO_RIGHTS');
+    }
+    if ($paperMode) {
+        $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_NEW');
+    }
+
     // Rückkehr von der Speicherseite nach einem Eingabefehler: Felder mit den vorherigen Werten füllen.
     // Die Werte gelten nur zehn Minuten. Im Kiosk-Modus teilen sich mehrere Personen ein Gerät: dort nur zwei
     // Minuten und nie die IBAN, damit die nächste Person keine fremden Bankdaten sieht.
-    $kioskMode = !empty($config['options']['kiosk_mode']);
+    $kioskMode = !$paperMode && !empty($config['options']['kiosk_mode']);
     $requestAge = time() - (int) ($_SESSION['pdm_profile_request_time'] ?? 0);
     if (isset($_SESSION['pdm_profile_request']) && is_array($_SESSION['pdm_profile_request'])
         && $requestAge <= ($kioskMode ? 120 : 600)) {
@@ -53,11 +85,15 @@ try {
     unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
 
     $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership', $headline);
-    $gNavigation->addStartUrl(CURRENT_URL, $headline, Helper::ICON);
+    if ($paperMode) {
+        $gNavigation->addUrl(CURRENT_URL, $headline);
+    } else {
+        $gNavigation->addStartUrl(CURRENT_URL, $headline, Helper::ICON);
+    }
     $page->addTemplateFolder(Helper::templateDir());
     $page->addCssFile(Helper::asset('app.css'));
 
-    if ($applicationService->isEnabled() && ApplicationService::isUserAuthorizedForApplications($pPreferences)) {
+    if ($isApprover && !$paperMode) {
         $page->addPageFunctionsMenuItem(
             'menu_item_pdm_applications',
             $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_APPLICATIONS'),
@@ -69,11 +105,29 @@ try {
     }
 
     $form = new FormPresenter(
-        'adm_declaration_of_membership_form',
+        $paperMode ? 'adm_declaration_of_membership_paper_form' : 'adm_declaration_of_membership_form',
         'main.view.plugin.declarationofmembership.tpl',
-        Helper::url('save.php'),
-        $page
+        Helper::url('save.php', $paperMode ? array('mode' => 'paper') : array()),
+        $page,
+        array('enableFileUpload' => $paperMode)
     );
+
+    // Papierantrag: Datum der Unterschrift und optional der eingescannte Antrag
+    if ($paperMode) {
+        $maxBytes = RecordService::maxUploadBytes($pPreferences);
+        $form->addInput('pdm_signed_date', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_DATE'), '', array(
+            'type' => 'date',
+            'maxLength' => 10,
+            'property' => FormPresenter::FIELD_REQUIRED,
+            'helpTextId' => 'PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_DATE_DESC'
+        ));
+        $form->addFileUpload('pdm_document', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENT'), array(
+            'maxUploadSize' => $maxBytes,
+            'allowedMimeTypes' => array_keys(RecordService::ALLOWED_TYPES),
+            'icon' => 'bi-file-earmark-arrow-up',
+            'helpTextId' => array('PLG_DECLARATION_OF_MEMBERSHIP_DOCUMENT_DESC', array(RecordService::formatBytes($maxBytes)))
+        ));
+    }
 
     // ****************************************************************************
     // Alle Kategorien und Profilfelder durchlaufen
@@ -99,8 +153,8 @@ try {
         if (!isset($categories[$catId])) {
             $categories[$catId] = array(
                 'name' => $category,
-                'pre' => Helper::createHtml($config['cat_texts'][$catId . '_pretext'] ?? ''),
-                'post' => Helper::createHtml($config['cat_texts'][$catId . '_posttext'] ?? ''),
+                'pre' => $paperMode ? '' : Helper::createHtml($config['cat_texts'][$catId . '_pretext'] ?? ''),
+                'post' => $paperMode ? '' : Helper::createHtml($config['cat_texts'][$catId . '_posttext'] ?? ''),
                 'fields' => array()
             );
 
@@ -208,11 +262,24 @@ try {
         $categories[$catId]['fields'][] = array('id' => $postId);
     }
 
-    if ($findFields) {
-        // Captcha von Admidio (wenn es in den Einstellungen von Admidio aktiviert ist)
-        if ($gSettingsManager->getBool('captcha_enabled')) {
+    $spamProtection = new SpamProtection($pPreferences);
+    $spamHtml = '';
+
+    if ($findFields && $paperMode) {
+        // Papierantrag: angemeldeter Genehmiger, kein Schutz vor Bots nötig
+        $form->addSubmitButton('adm_button_save', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_SAVE'), array('icon' => 'bi-check-lg'));
+    } elseif ($findFields) {
+        // Schutz vor Bots: entweder unsichtbares ALTCHA oder das Bildcaptcha von Admidio (wenn dort aktiviert)
+        if (!$spamProtection->isAltchaEnabled() && $gSettingsManager->getBool('captcha_enabled')) {
             $form->addCaptcha('adm_captcha_code');
         }
+        // Honeypot und Mindestzeit werden immer verwendet
+        $spamProtection->startForm();
+        $spamHtml = $spamProtection->getFormHtml();
+        if ($spamProtection->isAltchaEnabled()) {
+            $page->addJavascriptFile(Helper::asset('altcha/altcha.i18n.umd.min.js'));
+        }
+        $page->addJavascript($spamProtection->getFormJavascript(), true);
         $form->addSubmitButton('adm_button_save', $gL10n->get('SYS_SEND'), array('icon' => 'bi-send'));
     }
 
@@ -240,8 +307,11 @@ try {
     }
 
     $page->assignSmartyVariable('pdmCategories', $categories);
-    $page->assignSmartyVariable('pdmPretext', Helper::createHtml($config['main_texts']['main_pretext'] ?? ''));
-    $page->assignSmartyVariable('pdmPosttext', Helper::createHtml($config['main_texts']['main_posttext'] ?? ''));
+    // Papierantrag: die Texte richten sich an Besucher und erscheinen hier nicht
+    $page->assignSmartyVariable('pdmPretext', $paperMode ? '' : Helper::createHtml($config['main_texts']['main_pretext'] ?? ''));
+    $page->assignSmartyVariable('pdmPosttext', $paperMode ? '' : Helper::createHtml($config['main_texts']['main_posttext'] ?? ''));
+    $page->assignSmartyVariable('pdmPaperMode', $paperMode);
+    $page->assignSmartyVariable('pdmSpamProtectionHtml', $spamHtml);
     $page->assignSmartyVariable('pdmHasFields', $findFields);
     $page->assignSmartyVariable('pdmIsAuthorized', Helper::isUserAuthorizedForPreferences($pPreferences));
     $page->assignSmartyVariable('pdmPreferencesUrl', Helper::url('preferences.php'));

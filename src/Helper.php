@@ -35,6 +35,9 @@ final class Helper
     /** Bootstrap-Icon des Plugins (Menü, Navigation) */
     public const ICON = 'bi-person-fill-add';
 
+    /**
+     * Nur statische Hilfsfunktionen: keine Instanzen
+     */
     private function __construct()
     {
     }
@@ -127,7 +130,7 @@ final class Helper
 
     /**
      * Darf der Benutzer die Einstellungen des Plugins bearbeiten?
-     * Administratoren immer, sonst Mitglieder der unter „Berechtigungen“ gewählten Rollen.
+     * Administratoren immer, sonst Mitglieder der unter „Rollen und Berechtigungen“ gewählten Rollen.
      */
     public static function isUserAuthorizedForPreferences(?ConfigTable $pPreferences = null): bool
     {
@@ -142,6 +145,31 @@ final class Helper
 
         $pPreferences ??= self::config();
         foreach ((array) ($pPreferences->config['access']['preferences'] ?? array()) as $roleId) {
+            if ((int) $roleId > 0 && $gCurrentUser->isMemberOfRole((int) $roleId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Darf der Benutzer das Löschprotokoll lesen und exportieren?
+     * Administratoren immer, sonst nur Mitglieder der unter „Rollen und Berechtigungen“ gewählten Datenschutz-Rollen.
+     * Die Rollen mit Zugriff auf die Einstellungen oder die Antragsliste dürfen es nicht automatisch.
+     */
+    public static function isUserAuthorizedForDeletionLog(?ConfigTable $pPreferences = null): bool
+    {
+        global $gCurrentUser, $gValidLogin;
+
+        if (!$gValidLogin) {
+            return false;
+        }
+        if ($gCurrentUser->isAdministrator()) {
+            return true;
+        }
+
+        $pPreferences ??= self::config();
+        foreach ((array) ($pPreferences->config['access']['privacy'] ?? array()) as $roleId) {
             if ((int) $roleId > 0 && $gCurrentUser->isMemberOfRole((int) $roleId)) {
                 return true;
             }

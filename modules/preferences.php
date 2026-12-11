@@ -4,7 +4,7 @@
  * Beitrittserklärung – Einstellungen
  *
  * Administratoren finden die Einstellungen unter Einstellungen → Erweiterungen. Diese Seite zeigt
- * dieselben Karten für Rollen, die unter „Berechtigungen“ freigegeben sind, und speichert die
+ * dieselben Karten für Rollen, die unter „Rollen und Berechtigungen“ freigegeben sind, und speichert die
  * Formulare beider Wege.
  *
  * @copyright The Admidio Team
@@ -15,6 +15,7 @@
  *
  * mode  : html - (Default) Seite mit allen Karten
  *         save - ein Formular speichern (Antwort als JSON)
+ *         card - Karte „Pflichtfelder und Infotexte“ neu ausgeben (HTML)
  * panel : Name des Formulars beim Speichern (siehe PreferencesService::PANELS)
  ***********************************************************************************************
  */
@@ -32,7 +33,7 @@ try {
 
     $getMode = admFuncVariableIsValid($_GET, 'mode', 'string', array(
         'defaultValue' => 'html',
-        'validValues' => array('html', 'save')
+        'validValues' => array('html', 'save', 'card')
     ));
 
     if (!Helper::isUserAuthorizedForPreferences()) {
@@ -58,6 +59,14 @@ try {
                 true
             );
             $page->show();
+            break;
+
+        case 'card':
+            // Karte „Pflichtfelder und Infotexte“ neu ausgeben, nachdem die Anzeigefelder gespeichert wurden
+            $page = PagePresenter::withHtmlIDAndHeadline('adm_declaration_of_membership_card', $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_NAME'));
+            $page->addTemplateFolder(Helper::templateDir());
+            header('Content-Type: text/html; charset=utf-8');
+            echo (new PreferencesPresenter($page))->createRequiredFieldsForm();
             break;
 
         case 'save':

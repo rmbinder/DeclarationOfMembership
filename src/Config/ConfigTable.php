@@ -31,7 +31,7 @@ if (!defined('ADMIDIO_PATH')) {
 class ConfigTable
 {
     /** Stand der Dateien (wird unter „Informationen“ angezeigt) */
-    public const STAND = '07.12.2026';
+    public const STAND = '11.12.2026';
 
     /** Kürzel, mit dem die Zeilen dieses Plugins in der gemeinsamen Tabelle beginnen */
     public const SHORTCUT = 'PDM';
@@ -53,6 +53,9 @@ class ConfigTable
     /** @var array<string,array<string,mixed>> */
     protected array $config_work = array();
 
+    /**
+     * Legt die Standardwerte fest; die Einstellungen liest erst read().
+     */
     public function __construct()
     {
         $this->table_name = self::getTableNameStatic();
@@ -103,6 +106,8 @@ class ConfigTable
         $config['access']['preferences'] = array();
         // Rollen mit Zugriff auf die Antragsliste; sie werden auch über neue Anträge benachrichtigt
         $config['access']['applications'] = array();
+        // Datenschutz-Rollen: dürfen nur das Löschprotokoll lesen und exportieren (Administratoren dürfen immer)
+        $config['access']['privacy'] = array();
 
         $config['emailnotification'] = array(
             'access_to_module' => '0',
@@ -112,6 +117,26 @@ class ConfigTable
 
         $config['options']['kiosk_mode'] = 0;
         $config['options']['auto_login_name'] = 0;
+        // Schutz vor Bots: 'altcha' = unsichtbares ALTCHA (Standard), 'admidio' = Bildcaptcha von Admidio
+        // (ist es in Admidio ausgeschaltet, wird trotzdem ALTCHA verwendet)
+        $config['options']['captcha'] = 'altcha';
+        // geheimer Schlüssel für ALTCHA (wird automatisch erzeugt)
+        $config['options']['altcha_secret'] = '';
+        // Menüeintrag: 0 = Rechte aus der Menüverwaltung von Admidio, 1 = Besucher ohne Anmeldung und berechtigte Rollen.
+        // Neue Installationen: 1 (angemeldete Mitglieder ohne Berechtigung sehen den Eintrag nicht). Fehlt der Wert in
+        // einer bestehenden Konfiguration (z. B. Übernahme von 3.x), setzt read() 0, damit sich dort nichts ändert.
+        $config['options']['menu_visibility'] = 1;
+        // weitere Rollen, die den Menüeintrag bei menu_visibility = 1 sehen
+        $config['options']['menu_roles'] = array();
+
+        // Papieranträge und Löschfristen (siehe RecordService)
+        $config['records'] = array(
+            'max_upload_mb' => '5',
+            'accepted_years' => '3',
+            'refused_months' => '3',
+            // Aufbewahrung des Löschprotokolls in Jahren
+            'log_years' => '3'
+        );
 
         // Antragsverfahren des Plugins (unabhängig von der Registrierung von Admidio)
         $config['application'] = array(
@@ -121,7 +146,9 @@ class ConfigTable
             'optin' => '1',
             'optin_days' => '14',
             'delete_refused' => '1',
-            'send_login' => '0'
+            'send_login' => '0',
+            // Aufnahme per Vorstandsbeschluss: beim Aufnehmen das Datum des Beschlusses abfragen
+            'resolution' => '0'
         );
 
         // Texte des Antragsverfahrens; leer = Standardtext aus der Sprachdatei
@@ -287,17 +314,24 @@ class ConfigTable
             array(self::SHORTCUT . '__%', $GLOBALS['gCurrentOrgId'])
         );
 
+        $existing = false;
         while ($row = $statement->fetch()) {
             $array = explode('__', (string) $row['plp_name']);
             if (count($array) < 3) {
                 continue;
             }
+            $existing = true;
             $value = (string) $row['plp_value'];
             if (str_starts_with($value, '((') && str_ends_with($value, '))')) {
                 $this->config[$array[1]][$array[2]] = explode(self::DBTOKEN, substr($value, 2, -2));
             } else {
                 $this->config[$array[1]][$array[2]] = $value;
             }
+        }
+
+        // bestehende Konfiguration ohne Einstellung zur Sichtbarkeit des Menüeintrags: bisheriges Verhalten beibehalten
+        if ($existing && !isset($this->config['options']['menu_visibility'])) {
+            $this->config['options']['menu_visibility'] = 0;
         }
 
         // fehlende Werte (z. B. vor dem ersten Speichern) mit den Standardwerten auffüllen
@@ -348,11 +382,17 @@ class ConfigTable
         return false;
     }
 
+    /**
+     * Kürzel, mit dem die Einstellungen dieses Plugins in der Tabelle beginnen („PDM“)
+     */
     public function getShortcut(): string
     {
         return self::SHORTCUT;
     }
 
+    /**
+     * Name der Konfigurationstabelle mit Präfix
+     */
     public function getTableName(): string
     {
         return $this->table_name;

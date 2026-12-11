@@ -7,7 +7,7 @@
     <dd class="col-sm-9">{$pdmInfo.stand}</dd>
 </dl>
 <div class="d-flex flex-wrap gap-2">
-    <a class="btn btn-outline-secondary" href="{$pdmInfo.formUrl}">
+    <a class="btn btn-outline-primary" href="{$pdmInfo.formUrl}">
         <i class="bi bi-person-fill-add me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_OPEN_FORM')}
     </a>
 </div>

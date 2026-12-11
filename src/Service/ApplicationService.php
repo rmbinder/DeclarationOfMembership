@@ -109,7 +109,7 @@ class ApplicationService
             $sql = 'SELECT pda_usr_id FROM ' . self::getTableName();
             $statement = $gDb->queryPrepared($sql);
             while ($usrId = $statement->fetchColumn()) {
-                self::deleteUnconfirmedUser((int) $usrId);
+                self::deleteUnconfirmedUser((int) $usrId, false);
             }
 
             $gDb->queryPrepared('DROP TABLE ' . self::getTableName());
@@ -124,6 +124,14 @@ class ApplicationService
     public function isEnabled(): bool
     {
         return !empty($this->pPreferences->config['application']['enabled']);
+    }
+
+    /**
+     * Wird bei der Aufnahme das Datum des Vorstandsbeschlusses abgefragt?
+     */
+    public function isResolutionEnabled(): bool
+    {
+        return !empty($this->pPreferences->config['application']['resolution']);
     }
 
     /**
@@ -166,6 +174,8 @@ class ApplicationService
             $errors[] = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_ROLES_IDENTICAL');
         }
 
+        $errors = array_merge($errors, $this->getApplicantRoleErrors());
+
         if ($this->isOptinEnabled()) {
             $emailId = (int) $gProfileFields->getProperty('EMAIL', 'usf_id');
             // Pflichtfeld über die Plugin-Einstellung oder über "Erforderliche Eingabe" des Admidio-Profilfelds
@@ -177,6 +187,60 @@ class ApplicationService
         }
 
         return $errors;
+    }
+
+    /**
+     * Prüft, ob die Antragsteller-Rolle eine eigene Rolle nur für Antragsteller ist. Die Antragsliste zeigt alle
+     * Mitglieder dieser Rolle als offene Anträge; ist es eine Mitgliederrolle (z. B. die Standardrolle für
+     * Registrierungen), erscheinen alle Mitglieder als Antragsteller und ein „Ablehnen“ könnte sie löschen.
+     * Fehler: die Rolle ist die Standardrolle für Registrierungen, oder sie enthält Kontakte, die Anmeldedaten haben
+     * (Antragsteller haben nie welche) oder auch Mitglied der Mitgliederrolle sind.
+     *
+     * @return array<int,string>
+     * @throws Exception
+     */
+    public function getApplicantRoleErrors(): array
+    {
+        global $gL10n, $gDb;
+
+        $roleId = (int) ($this->pPreferences->config['application']['applicant_role'] ?? 0);
+        $memberRoleId = (int) ($this->pPreferences->config['application']['member_role'] ?? 0);
+        if ($roleId <= 0) {
+            return array();
+        }
+        $role = new Role($gDb, $roleId);
+        if ((int) $role->getValue('rol_id') === 0) {
+            return array();
+        }
+        $roleName = (string) $role->getValue('rol_name');
+
+        if ($role->getValue('rol_default_registration')) {
+            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_DEFAULT', array(
+                $roleName,
+                $gL10n->get('SYS_GROUPS_ROLES'),
+                $gL10n->get('SYS_EDIT_ROLE'),
+                $gL10n->get('SYS_DEFAULT_ASSIGNMENT_REGISTRATION')
+            )));
+        }
+
+        $sql = 'SELECT COUNT(DISTINCT mem.mem_usr_id)
+                  FROM ' . TBL_MEMBERS . ' AS mem
+            INNER JOIN ' . TBL_USERS . ' AS usr ON usr.usr_id = mem.mem_usr_id
+                 WHERE mem.mem_rol_id = ?
+                   AND mem.mem_begin <= ?
+                   AND mem.mem_end >= ?
+                   AND usr.usr_valid = true
+                   AND ((usr.usr_login_name IS NOT NULL AND usr.usr_login_name <> \'\')
+                        OR EXISTS (SELECT 1 FROM ' . TBL_MEMBERS . ' AS mm
+                                    WHERE mm.mem_usr_id = mem.mem_usr_id
+                                      AND mm.mem_rol_id = ?
+                                      AND mm.mem_begin <= ?
+                                      AND mm.mem_end >= ?))';
+        $count = (int) $gDb->queryPrepared($sql, array($roleId, DATE_NOW, DATE_NOW, $memberRoleId, DATE_NOW, DATE_NOW))->fetchColumn();
+        if ($count > 0) {
+            return array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_APPLICANT_ROLE_MEMBERS', array($roleName, (string) $count)));
+        }
+        return array();
     }
 
     /**
@@ -225,9 +289,11 @@ class ApplicationService
                 '#confirmation_days#' => (string) (int) $this->pPreferences->config['application']['optin_days']
             ))) {
                 // ohne Mail kein Bestätigungslink: Antrag wieder entfernen, damit ein neuer Versuch möglich ist
-                self::deleteUnconfirmedUser((int) $user->getValue('usr_id'));
+                self::deleteUnconfirmedUser((int) $user->getValue('usr_id'), false);
                 throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_OPTIN_MAIL'));
             }
+
+            RecordService::create($user);
 
             return true;
         }
@@ -236,11 +302,43 @@ class ApplicationService
         $user->setValue('usr_valid', 1);
         $user->save();
         $this->activateApplicant($user);
+        RecordService::create($user);
         $gDb->endTransaction();
 
         $this->notifyAuthorizedRoles($user);
 
         return false;
+    }
+
+    /**
+     * Erfasst einen unterschriebenen Papierantrag (nur berechtigte Genehmiger). Der Antrag gilt sofort als
+     * bestätigt: keine Bestätigungsmail, keine automatische Antwortmail, keine Benachrichtigung der Genehmiger.
+     *
+     * @param User $user Der neue Antragsteller
+     * @param string $signedDate Datum der Unterschrift (Y-m-d)
+     * @param array{name:string,type:string,size:int}|null $file abgelegtes Dokument (siehe RecordService::storeUpload())
+     * @throws Exception
+     */
+    public function createPaperApplication(User $user, string $signedDate, ?array $file): void
+    {
+        global $gDb, $gL10n;
+
+        if (!self::isUserAuthorizedForApplications($this->pPreferences)) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+        if (count($this->getConfigurationErrors()) > 0) {
+            throw new Exception($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_ERROR_NOT_CONFIGURED'));
+        }
+
+        $user->setValue('usr_login_name', '');
+        $user->saveChangesWithoutRights();
+
+        $gDb->startTransaction();
+        $user->setValue('usr_valid', 1);
+        $user->save();
+        $this->activateApplicant($user);
+        RecordService::create($user, array('signed_date' => $signedDate, 'file' => $file));
+        $gDb->endTransaction();
     }
 
     /**
@@ -258,7 +356,12 @@ class ApplicationService
         global $gDb, $gProfileFields, $gCurrentOrgId;
 
         // abgelaufene Anträge vorher entfernen, damit ein abgelaufener Link nicht mehr funktioniert
-        $this->deleteExpiredApplications();
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_DAILY);
+        try {
+            $this->deleteExpiredApplications();
+        } finally {
+            DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
+        }
 
         $user = new User($gDb, $gProfileFields);
         if ($userUuid === '' || !$user->readDataByUuid($userUuid)) {
@@ -299,7 +402,12 @@ class ApplicationService
         global $gDb, $gProfileFields, $gCurrentOrgId;
 
         // abgelaufene Anträge vorher entfernen, damit ein abgelaufener Link nicht mehr funktioniert
-        $this->deleteExpiredApplications();
+        DeletionLogService::setTrigger(DeletionLogService::TRIGGER_DAILY);
+        try {
+            $this->deleteExpiredApplications();
+        } finally {
+            DeletionLogService::setTrigger(DeletionLogService::TRIGGER_MANUAL);
+        }
 
         $user = new User($gDb, $gProfileFields);
         if ($userUuid === '' || $token === '' || !$user->readDataByUuid($userUuid)) {
@@ -356,7 +464,7 @@ class ApplicationService
      * @return void
      * @throws Exception
      */
-    public function acceptApplicant(User $user): void
+    public function acceptApplicant(User $user, ?string $resolutionDate = null): void
     {
         global $gDb, $gCurrentUser, $gSettingsManager;
 
@@ -368,6 +476,8 @@ class ApplicationService
         $memberRole->startMembership($usrId);
 
         $this->removeFromApplicantRole($usrId);
+
+        RecordService::decide($usrId, RecordService::STATUS_ACCEPTED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'), $resolutionDate);
 
         $gDb->endTransaction();
 
@@ -410,7 +520,17 @@ class ApplicationService
             $this->sendMailToUser('refuse', $user);
         }
 
+        // Verlauf: Eintrag und Dokument bleiben bis zum Ablauf der Löschfrist für abgelehnte Anträge
+        RecordService::decide((int) $user->getValue('usr_id'), RecordService::STATUS_REFUSED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+
         if (!empty($this->pPreferences->config['application']['delete_refused'])) {
+            // Löschprotokoll: der Kontakt wird gelöscht; Eintrag und Dokument im Verlauf bleiben bis zur Löschfrist
+            $record = RecordService::getLatestByUser((int) $user->getValue('usr_id'), RecordService::STATUS_REFUSED);
+            if ($record !== null) {
+                DeletionLogService::logRecord($record, DeletionLogService::REASON_REFUSED);
+            } else {
+                DeletionLogService::log((int) $GLOBALS['gCurrentOrgId'], null, RecordService::STATUS_REFUSED, null, DATETIME_NOW, DeletionLogService::REASON_REFUSED);
+            }
             $user->delete();
         } else {
             $this->removeFromApplicantRole((int) $user->getValue('usr_id'));
@@ -592,7 +712,7 @@ class ApplicationService
         $userIds = $gDb->queryPrepared($sql, array($limit))->fetchAll(\PDO::FETCH_COLUMN);
 
         foreach ($userIds as $usrId) {
-            self::deleteUnconfirmedUser((int) $usrId);
+            self::deleteUnconfirmedUser((int) $usrId, true, DeletionLogService::REASON_UNCONFIRMED_EXPIRED);
         }
 
         return count($userIds);
@@ -603,10 +723,13 @@ class ApplicationService
      * Zur Sicherheit wird nur ein ungültiger Benutzer gelöscht.
      *
      * @param int $usrId
+     * @param bool $record im Verlauf als gelöscht vermerken (nicht beim Entfernen des Plugins oder wenn der Antrag
+     *                     wegen einer nicht gesendeten Bestätigungsmail gar nicht zustande kam)
+     * @param string $reason Grund für das Löschprotokoll (von Hand gelöscht oder Link abgelaufen)
      * @return void
      * @throws Exception
      */
-    private static function deleteUnconfirmedUser(int $usrId): void
+    private static function deleteUnconfirmedUser(int $usrId, bool $record = true, string $reason = DeletionLogService::REASON_UNCONFIRMED_DELETED): void
     {
         global $gDb, $gProfileFields;
 
@@ -614,7 +737,20 @@ class ApplicationService
 
         $user = new User($gDb, $gProfileFields, $usrId);
         if ((int) $user->getValue('usr_id') > 0 && !$user->getValue('usr_valid')) {
+            if ($record) {
+                RecordService::decide($usrId, RecordService::STATUS_DELETED, (string) $user->getValue('FIRST_NAME'), (string) $user->getValue('LAST_NAME'));
+                // Löschprotokoll: der unbestätigte Kontakt wird gelöscht
+                $entry = RecordService::getLatestByUser($usrId, RecordService::STATUS_DELETED);
+                if ($entry !== null) {
+                    DeletionLogService::logRecord($entry, $reason);
+                } else {
+                    DeletionLogService::log((int) $GLOBALS['gCurrentOrgId'], null, RecordService::STATUS_DELETED, null, DATETIME_NOW, $reason);
+                }
+            }
             $user->delete();
+        } elseif ($record) {
+            // ohne Kontakt nur einen offenen Eintrag schließen
+            RecordService::decide($usrId, RecordService::STATUS_DELETED);
         }
     }
 

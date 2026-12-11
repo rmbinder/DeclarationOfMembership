@@ -35,3 +35,60 @@ CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_applications
 ENGINE = InnoDB
 DEFAULT CHARSET = utf8mb4
 COLLATE = utf8mb4_unicode_ci;
+
+/* Obergrenze für Anträge: nur Prüfsummen der IP-Adressen und Zeitpunkte der letzten Stunde */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_rate_limit
+(
+    prl_hash                varchar(64)         NOT NULL,
+    prl_timestamp           timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;
+
+/* Verlauf der Anträge (Status, Papierantrag, Verweis auf das Dokument; keine Formulardaten), ab 4.0.0-beta.3 */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_records
+(
+    pdr_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
+    pdr_uuid                varchar(36)         NOT NULL,
+    pdr_org_id              integer unsigned    NOT NULL,
+    pdr_usr_id              integer unsigned    NULL        DEFAULT NULL,
+    pdr_first_name          varchar(255)        NULL        DEFAULT NULL,
+    pdr_last_name           varchar(255)        NULL        DEFAULT NULL,
+    pdr_status              varchar(20)         NOT NULL    DEFAULT 'open',
+    pdr_paper               boolean             NOT NULL    DEFAULT false,
+    pdr_signed_date         date                NULL        DEFAULT NULL,
+    pdr_entered_usr_id      integer unsigned    NULL        DEFAULT NULL,
+    pdr_received            timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP,
+    pdr_decided             timestamp           NULL        DEFAULT NULL,
+    pdr_decided_usr_id      integer unsigned    NULL        DEFAULT NULL,
+    pdr_resolution_date     date                NULL        DEFAULT NULL,
+    pdr_file                varchar(64)         NULL        DEFAULT NULL,
+    pdr_file_type           varchar(50)         NULL        DEFAULT NULL,
+    pdr_file_size           integer unsigned    NULL        DEFAULT NULL,
+    PRIMARY KEY (pdr_id)
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;
+
+/* Löschprotokoll: Löschungen von Antragsdaten ohne personenbezogene Daten der Antragsteller, ab 4.0.0-beta.3 */
+CREATE TABLE IF NOT EXISTS %PREFIX%_plugin_pdm_deletion_log
+(
+    pdl_id                  integer unsigned    NOT NULL    AUTO_INCREMENT,
+    pdl_org_id              integer unsigned    NOT NULL,
+    pdl_timestamp           timestamp           NOT NULL    DEFAULT CURRENT_TIMESTAMP,
+    pdl_record_id           integer unsigned    NULL        DEFAULT NULL,
+    pdl_status              varchar(20)         NOT NULL,
+    pdl_received            varchar(7)          NULL        DEFAULT NULL,
+    pdl_decided             varchar(7)          NULL        DEFAULT NULL,
+    pdl_reason              varchar(30)         NOT NULL,
+    pdl_period              varchar(10)         NULL        DEFAULT NULL,
+    pdl_paper               boolean             NOT NULL    DEFAULT false,
+    pdl_document            boolean             NOT NULL    DEFAULT false,
+    pdl_trigger             varchar(20)         NOT NULL,
+    PRIMARY KEY (pdl_id)
+)
+ENGINE = InnoDB
+DEFAULT CHARSET = utf8mb4
+COLLATE = utf8mb4_unicode_ci;

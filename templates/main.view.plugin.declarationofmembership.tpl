@@ -22,6 +22,18 @@
         <div class="admidio-form-required-notice"><span>{$l10n->get('SYS_REQUIRED_INPUT')}</span></div>
     {/if}
 
+    {if isset($elements['pdm_signed_date'])}
+        {* Papierantrag: Unterschriftsdatum und eingescannter Antrag *}
+        <div class="card admidio-field-group">
+            <div class="card-header"><i class="bi bi-file-earmark-text me-1" aria-hidden="true"></i>{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION')}</div>
+            <div class="card-body">
+                <p class="text-body-secondary small">{$l10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_DESC')}</p>
+                {include 'sys-template-parts/form.input.tpl' data=$elements['pdm_signed_date']}
+                {include 'sys-template-parts/form.file.tpl' data=$elements['pdm_document']}
+            </div>
+        </div>
+    {/if}
+
     {foreach $pdmCategories as $category}
         <div class="card admidio-field-group">
             <div class="card-header">{$category.name}</div>
@@ -64,6 +76,8 @@
     {if $pdmPosttext neq ''}
         <div class="pdm-text mb-4">{$pdmPosttext}</div>
     {/if}
+
+    {$pdmSpamProtectionHtml}
 
     <div class="form-alert" style="display: none;">&nbsp;</div>
 

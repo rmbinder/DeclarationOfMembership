@@ -64,6 +64,7 @@ final class UpdateStepsCode
     {
         ConfigTable::createTable();
         ApplicationService::createTable();
+        SpamProtection::createRateLimitTable();
     }
 
     /**
@@ -137,5 +138,50 @@ final class UpdateStepsCode
                 );
             }
         }
+    }
+
+    /**
+     * Legt die Tabelle für unbestätigte Anträge an, falls sie fehlt. Die Version 4.0.0-beta.1 hat sie erst
+     * beim ersten Antrag angelegt; ein Update von dort führt Schritt 10 nicht mehr aus. Eine vorhandene
+     * Tabelle bleibt mit ihren Daten unverändert.
+     */
+    public static function updateStep35AntragstabelleAnlegen(): void
+    {
+        ApplicationService::createTable();
+    }
+
+    /**
+     * Ab 4.0.0-beta.3: legt die Tabelle für die Obergrenze der Anträge an, wenn eine frühere Version 4.0
+     * aktualisiert wird (eine neue Installation bekommt sie aus db_scripts/install.sql).
+     */
+    public static function updateStep40ObergrenzeTabelleAnlegen(): void
+    {
+        SpamProtection::createRateLimitTable();
+    }
+
+    /**
+     * Ab 4.0.0-beta.3: legt die Tabelle für den Verlauf der Anträge (Archiv, Papieranträge, Löschfristen) an,
+     * wenn eine frühere Version aktualisiert wird (eine neue Installation bekommt sie aus db_scripts/install.sql).
+     */
+    public static function updateStep50VerlaufTabelleAnlegen(): void
+    {
+        RecordService::createTable();
+    }
+
+    /**
+     * Ab 4.0.0-beta.3: ergänzt im Verlauf der Anträge die Spalte für das Datum des Vorstandsbeschlusses, wenn die
+     * Tabelle aus einer Testversion ohne diese Spalte stammt. Vorhandene Einträge bleiben unverändert.
+     */
+    public static function updateStep55BeschlussdatumErgaenzen(): void
+    {
+        RecordService::addResolutionColumn();
+    }
+
+    /**
+     * Ab 4.0.0-beta.3: legt die Tabelle für das Löschprotokoll an, falls sie fehlt. Vorhandene Daten bleiben unverändert.
+     */
+    public static function updateStep60LoeschprotokollAnlegen(): void
+    {
+        DeletionLogService::createTable();
     }
 }

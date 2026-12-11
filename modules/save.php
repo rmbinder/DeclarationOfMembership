@@ -6,6 +6,11 @@
  * Abgewandelte Fassung von profile_save.php: legt den Antrag als Registrierung von Admidio an oder
  * (mit eigenem Antragsverfahren) als Kontakt ohne Login in der Antragsteller-Rolle.
  *
+ * Parameters:
+ *
+ * mode : (leer) - Antrag aus dem Formular für Besucher
+ *        paper  - Papierantrag, von einem Genehmiger erfasst (sofort bestätigt, ohne Mails an den Antragsteller)
+ *
  * @copyright The Admidio Team
  * @see https://www.admidio.org/
  * @license https://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2.0 only
@@ -20,6 +25,8 @@ use Admidio\Users\Entity\UserRegistration;
 use AdmidioPlugin\DeclarationOfMembership\Helper;
 use AdmidioPlugin\DeclarationOfMembership\Service\ApplicationService;
 use AdmidioPlugin\DeclarationOfMembership\Service\FormValidation;
+use AdmidioPlugin\DeclarationOfMembership\Service\RecordService;
+use AdmidioPlugin\DeclarationOfMembership\Service\SpamProtection;
 
 try {
     require_once(__DIR__ . '/../../../system/common.php');
@@ -29,15 +36,31 @@ try {
         // => EXIT
     }
 
+    $paperMode = ($_GET['mode'] ?? '') === 'paper';
+
     // das Formular muss in dieser Sitzung ausgegeben worden sein (prüft das CSRF-Token)
-    $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
+    $formObject = $gCurrentSession->getFormObject((string) ($_POST['adm_csrf_token'] ?? ''));
+    if ($formObject->getId() !== ($paperMode ? 'adm_declaration_of_membership_paper_form' : 'adm_declaration_of_membership_form')) {
+        throw new Exception('SYS_INVALID_PAGE_VIEW');
+    }
 
     $pPreferences = Helper::config();
     $config = $pPreferences->config;
 
+    $spamProtection = new SpamProtection($pPreferences);
+    if ($paperMode) {
+        // Papierantrag: nur angemeldete Genehmiger bei aktivem Antragsverfahren
+        if (!(new ApplicationService($pPreferences))->isEnabled() || !ApplicationService::isUserAuthorizedForApplications($pPreferences)) {
+            throw new Exception('SYS_NO_RIGHTS');
+        }
+    } else {
+        // Schutz vor Bots (Honeypot, Mindestzeit, ALTCHA) vor allen weiteren Prüfungen
+        $spamProtection->check($_POST);
+    }
+
     // Eingaben für die Rückkehr zum Formular nach einem Fehler merken
     // (ohne Sicherheitsfelder; gilt nur kurz, siehe index.php)
-    $_SESSION['pdm_profile_request'] = array_diff_key($_POST, array_flip(array('adm_csrf_token', 'adm_captcha_code')));
+    $_SESSION['pdm_profile_request'] = array_diff_key($_POST, array_flip(array('adm_csrf_token', 'MAX_FILE_SIZE', SpamProtection::ALTCHA_FIELD, SpamProtection::HONEYPOT_FIELD)));
     $_SESSION['pdm_profile_request_time'] = time();
 
     $headline = $gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_COMPLETE_ENTRY');
@@ -145,8 +168,8 @@ try {
         }
     }
 
-    // Captcha von Admidio prüfen (wenn es in den Einstellungen von Admidio aktiviert ist)
-    if ($gSettingsManager->getBool('captcha_enabled')) {
+    // Bildcaptcha von Admidio prüfen (wenn nicht ALTCHA verwendet wird)
+    if (!$paperMode && !$spamProtection->isAltchaEnabled() && $gSettingsManager->getBool('captcha_enabled')) {
         FormValidation::checkCaptcha((string) ($_POST['adm_captcha_code'] ?? ''));
     }
 
@@ -154,6 +177,31 @@ try {
     // Daten speichern
     /* ------------------------------------------------------------ */
     $optinPending = false;
+
+    if ($paperMode) {
+        // Datum der Unterschrift: Pflicht, gültig und nicht in der Zukunft
+        $signedDate = \DateTime::createFromFormat('!Y-m-d', trim((string) ($_POST['pdm_signed_date'] ?? '')));
+        if ($signedDate === false || $signedDate->format('Y-m-d') !== trim((string) $_POST['pdm_signed_date'])) {
+            throw new Exception('SYS_DATE_INVALID', array($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_DATE'), 'YYYY-MM-DD'));
+        }
+        if ($signedDate->format('Y-m-d') > DATE_NOW) {
+            throw new Exception('PLG_DECLARATION_OF_MEMBERSHIP_SIGNED_DATE_FUTURE');
+        }
+
+        $file = RecordService::storeUpload($pPreferences);
+        try {
+            $applicationService->createPaperApplication($user, $signedDate->format('Y-m-d'), $file);
+        } catch (\Throwable $e) {
+            RecordService::deleteFile($file['name'] ?? null);
+            throw $e;
+        }
+        unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
+
+        $gMessage->setForwardUrl(Helper::url('applications.php'), 2000);
+        $gMessage->show($gL10n->get('PLG_DECLARATION_OF_MEMBERSHIP_PAPER_APPLICATION_SAVED',
+            array(trim($user->getValue('FIRST_NAME') . ' ' . $user->getValue('LAST_NAME')))));
+        // => EXIT
+    }
 
     if ($applicationService->isEnabled()) {
         $optinPending = $applicationService->createApplication($user);
@@ -164,6 +212,8 @@ try {
         $user->notifyAuthorizedMembers();
     }
 
+    // ALTCHA-Lösung und Formular gelten nur für einen gespeicherten Antrag
+    $spamProtection->markUsed();
     unset($_SESSION['pdm_profile_request'], $_SESSION['pdm_profile_request_time']);
 
     // beim Opt-in wird die automatische Antwortmail erst nach der Bestätigung gesendet
